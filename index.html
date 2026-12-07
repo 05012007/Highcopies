@@ -1,114 +1,53 @@
-
-<!DOCTYPE html>
+<!doctype html>
 <html lang="fr">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>HIGHCOPIES | Fashion Store</title>
-<link rel="stylesheet" href="style.css">
-<script src="script.js" defer></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Highcopies | Mode et streetwear</title>
+<meta name="description" content="Highcopies : vêtements et mode streetwear. Choisissez, commandez en 30 secondes, on vous appelle pour confirmer.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Unbounded:wght@700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/style.css">
 </head>
 <body>
-
-<header class="header">
-  <a href="/" class="logo">HIGH<span>COPIES</span></a>
-  <nav>
-    <a href="#home">Accueil</a>
-    <a href="#products">Collection</a>
-    <a href="#about">À propos</a>
-  </nav>
-  <a href="#products" class="cart">Découvrir ↗</a>
+<header class="hero">
+  <div class="top"><a class="logo" href="/">highcopies</a><a class="btn ghost small" href="#boutique">Voir la boutique</a></div>
+  <div class="hero-copy">
+    <p>Des pièces qui se remarquent. Choisissez, commandez, on vous appelle pour confirmer.</p>
+    <a class="btn" href="#boutique">Découvrir les produits</a>
+  </div>
+  <h1 class="wordmark">highcopies</h1>
 </header>
-
-<main>
-<section class="hero" id="home">
-  <div class="hero-content">
-    <p class="eyebrow">COLLECTION EXCLUSIVE · 2026</p>
-    <h1>YOUR STYLE.<br><span>YOUR IDENTITY.</span></h1>
-    <p>Découvrez notre sélection de vêtements et accessoires.</p>
-    <a href="#products" class="primary-btn">Explorer la collection →</a>
-  </div>
-  <div class="hero-image">
-    <img src="https://images.unsplash.com/photo-1529139574466-a303027c1d8b?w=1000"
-         alt="Collection mode">
-  </div>
-</section>
-
-<div class="announcement">
-  LIVRAISON AU MAROC · NOUVELLE COLLECTION · HIGHCOPIES
-</div>
-
-<section class="collection" id="products">
-  <div class="section-heading">
-    <div>
-      <p class="eyebrow">NOTRE SÉLECTION</p>
-      <h2>Discover the collection.</h2>
-    </div>
-    <p>Des articles sélectionnés pour votre style.</p>
-  </div>
-
-  <div id="chips" class="categories"></div>
-  <div id="grid" class="products-grid">
-    <p>Chargement des produits...</p>
-  </div>
-</section>
-
-<section class="about" id="about">
-  <p class="eyebrow">HIGHCOPIES EXPERIENCE</p>
-  <h2>More than fashion.<br>It's your identity.</h2>
-  <p>Une expérience d'achat simple, rapide et sécurisée.</p>
-</section>
+<div class="band"><span>Commande en 30 secondes</span><span>Confirmation par téléphone</span><span>Livraison à votre adresse</span></div>
+<main class="shop" id="boutique">
+  <div class="shop-head"><h2>La boutique</h2><div class="chips" id="chips" role="group" aria-label="Catégories"></div></div>
+  <div class="grid" id="grid" aria-live="polite"></div>
 </main>
+<footer><span class="logo">highcopies</span><span class="muted">© <span id="year"></span> Highcopies. Tous droits réservés.</span></footer>
 
-<footer>
-  <a href="#home" class="logo">HIGH<span>COPIES</span></a>
-  <p>Votre style, votre identité.</p>
-  <p>© 2026 HIGHCOPIES. Tous droits réservés.</p>
-  <a href="/admin">Administration</a>
-</footer>
-
-<dialog id="dlg">
-  <form id="form" class="order-form">
-    <button type="button" id="close" class="close">×</button>
-    <p class="eyebrow">FINALISER VOTRE COMMANDE</p>
-    <h2>Vos informations</h2>
-    <div id="summary"></div>
-
-    <label>Nom complet
-      <input name="name" required minlength="2" placeholder="Votre nom">
-    </label>
-
-    <label>Numéro de téléphone
-      <input name="phone" required placeholder="06XXXXXXXX">
-    </label>
-
-    <label>Adresse de livraison
-      <textarea name="address" required minlength="5"
-        placeholder="Ville, quartier, adresse complète"></textarea>
-    </label>
-
-    <label>Taille
-      <select id="size"></select>
-    </label>
-
-    <label>Quantité
-      <input id="qty" type="number" value="1" min="1" max="20">
-    </label>
-
-    <p id="total"></p>
-    <p id="err" class="error" hidden></p>
-    <button id="submit" class="primary-btn" type="submit">
-      Confirmer la commande
-    </button>
+<dialog id="dlg" aria-labelledby="dlg-title">
+  <form class="dlg" id="form" novalidate>
+    <div class="head"><h2 id="dlg-title">Passer commande</h2><button type="button" class="x" id="close" aria-label="Fermer">&times;</button></div>
+    <div class="summary" id="summary"></div>
+    <div class="two">
+      <label>Taille<select id="size" name="size"></select></label>
+      <label>Quantité<input id="qty" name="qty" type="number" min="1" max="20" value="1" required></label>
+    </div>
+    <label>Nom complet<input name="name" autocomplete="name" required maxlength="80"></label>
+    <label>Téléphone<input name="phone" type="tel" autocomplete="tel" placeholder="06 12 34 56 78" required maxlength="20"></label>
+    <label>Adresse de livraison<textarea name="address" rows="2" autocomplete="street-address" required maxlength="250"></textarea></label>
+    <div class="total"><span>Total</span><span id="total"></span></div>
+    <div class="msg err" id="err" hidden></div>
+    <button class="btn" id="submit" type="submit">Confirmer la commande</button>
   </form>
-
-  <div id="done" hidden class="order-form">
-    <h2>Commande enregistrée !</h2>
-    <p>Votre référence :</p>
-    <strong id="ref"></strong>
-    <button id="done-close" class="primary-btn">Fermer</button>
+  <div class="dlg done" id="done" hidden>
+    <h2>Commande envoyée</h2>
+    <div class="ref" id="ref"></div>
+    <p>Merci ! Nous vous appelons très bientôt pour confirmer la livraison. Gardez ce numéro de commande.</p>
+    <button class="btn" id="done-close" type="button">Continuer mes achats</button>
   </div>
 </dialog>
-
+<script src="/app.js"></script>
 </body>
 </html>
