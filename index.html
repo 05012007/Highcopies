@@ -4,224 +4,111 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>HIGHCOPIES | Boutique en ligne</title>
-<meta name="description" content="HIGHCOPIES, boutique en ligne de vêtements de haute qualité.">
-<style>
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-}
-body {
-    font-family: Arial, sans-serif;
-    background: #f7f7f7;
-    color: #222;
-}
-header {
-    background: #111;
-    color: white;
-    padding: 22px 7%;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-}
-.logo {
-    font-size: 27px;
-    font-weight: bold;
-    letter-spacing: 2px;
-}
-nav a {
-    color: white;
-    text-decoration: none;
-    margin-left: 20px;
-}
-.hero {
-    background: #222;
-    color: white;
-    text-align: center;
-    padding: 85px 20px;
-}
-.hero h1 {
-    font-size: 42px;
-    margin-bottom: 15px;
-}
-.hero p {
-    color: #ddd;
-    margin-bottom: 25px;
-}
-.btn {
-    display: inline-block;
-    background: #c69b55;
-    color: #111;
-    padding: 13px 25px;
-    border-radius: 5px;
-    text-decoration: none;
-    font-weight: bold;
-    border: none;
-    cursor: pointer;
-}
-section {
-    padding: 55px 7%;
-}
-.section-title {
-    text-align: center;
-    font-size: 30px;
-    margin-bottom: 35px;
-}
-.products {
-    display: grid;
-    grid-template-columns: repeat(auto-fit,minmax(220px,1fr));
-    gap: 25px;
-}
-.product {
-    background: white;
-    border-radius: 10px;
-    overflow: hidden;
-    box-shadow: 0 3px 12px #0001;
-    text-align: center;
-    padding-bottom: 22px;
-}
-.product img {
-    width: 100%;
-    height: 240px;
-    object-fit: cover;
-    background: #eee;
-}
-.product h3 {
-    margin: 17px 10px 8px;
-}
-.price {
-    color: #b18a48;
-    font-size: 20px;
-    font-weight: bold;
-    margin-bottom: 15px;
-}
-.product button {
-    background: #111;
-    color: white;
-    border: none;
-    padding: 12px 20px;
-    border-radius: 5px;
-    cursor: pointer;
-}
-.product button:hover {
-    background: #c69b55;
-    color: #111;
-}
-.about {
-    background: white;
-    text-align: center;
-    line-height: 1.8;
-}
-footer {
-    background: #111;
-    color: white;
-    text-align: center;
-    padding: 30px 15px;
-}
-footer p {
-    margin: 8px;
-}
-@media(max-width:600px) {
-    header {
-        flex-direction: column;
-        gap: 15px;
-    }
-    nav a {
-        margin: 0 8px;
-    }
-    .hero h1 {
-        font-size: 32px;
-    }
-}
-</style>
+<title>HIGHCOPIES | Fashion Store</title>
+<link rel="stylesheet" href="style.css">
+<script src="script.js" defer></script>
 </head>
-
 <body>
 
-<header>
-    <div class="logo">HIGHCOPIES</div>
-    <nav>
-        <a href="#accueil">Accueil</a>
-        <a href="#produits">Produits</a>
-        <a href="#contact">Contact</a>
-    </nav>
+<header class="header">
+  <a href="/" class="logo">HIGH<span>COPIES</span></a>
+  <nav>
+    <a href="#home">Accueil</a>
+    <a href="#products">Collection</a>
+    <a href="#about">À propos</a>
+  </nav>
+  <a href="#products" class="cart">Découvrir ↗</a>
 </header>
 
-<div class="hero" id="accueil">
-    <h1>Bienvenue chez HIGHCOPIES</h1>
-    <p>Découvrez notre collection de vêtements de haute qualité.</p>
-    <a href="#produits" class="btn">Découvrir la collection</a>
+<main>
+<section class="hero" id="home">
+  <div class="hero-content">
+    <p class="eyebrow">COLLECTION EXCLUSIVE · 2026</p>
+    <h1>YOUR STYLE.<br><span>YOUR IDENTITY.</span></h1>
+    <p>Découvrez notre sélection de vêtements et accessoires.</p>
+    <a href="#products" class="primary-btn">Explorer la collection →</a>
+  </div>
+  <div class="hero-image">
+    <img src="https://images.unsplash.com/photo-1529139574466-a303027c1d8b?w=1000"
+         alt="Collection mode">
+  </div>
+</section>
+
+<div class="announcement">
+  LIVRAISON AU MAROC · NOUVELLE COLLECTION · HIGHCOPIES
 </div>
 
-<section id="produits">
-    <h2 class="section-title">Notre collection</h2>
-
-    <div class="products">
-
-        <div class="product">
-            <img src="https://placehold.co/500x500?text=Produit+1"
-                 alt="Vêtement 1">
-            <h3>Vêtement Premium 01</h3>
-            <p class="price">299 DH</p>
-            <button onclick="commander('Vêtement Premium 01',299)">
-                Commander
-            </button>
-        </div>
-
-        <div class="product">
-            <img src="https://placehold.co/500x500?text=Produit+2"
-                 alt="Vêtement 2">
-            <h3>Vêtement Premium 02</h3>
-            <p class="price">349 DH</p>
-            <button onclick="commander('Vêtement Premium 02',349)">
-                Commander
-            </button>
-        </div>
-
-        <div class="product">
-            <img src="https://placehold.co/500x500?text=Produit+3"
-                 alt="Vêtement 3">
-            <h3>Vêtement Premium 03</h3>
-            <p class="price">399 DH</p>
-            <button onclick="commander('Vêtement Premium 03',399)">
-                Commander
-            </button>
-        </div>
-
+<section class="collection" id="products">
+  <div class="section-heading">
+    <div>
+      <p class="eyebrow">NOTRE SÉLECTION</p>
+      <h2>Discover the collection.</h2>
     </div>
+    <p>Des articles sélectionnés pour votre style.</p>
+  </div>
+
+  <div id="chips" class="categories"></div>
+  <div id="grid" class="products-grid">
+    <p>Chargement des produits...</p>
+  </div>
 </section>
 
-<section class="about">
-    <h2>À propos de HIGHCOPIES</h2>
-    <p>
-        HIGHCOPIES vous propose une sélection de vêtements
-        de haute qualité, avec un service de commande simple
-        et rapide.
-    </p>
+<section class="about" id="about">
+  <p class="eyebrow">HIGHCOPIES EXPERIENCE</p>
+  <h2>More than fashion.<br>It's your identity.</h2>
+  <p>Une expérience d'achat simple, rapide et sécurisée.</p>
 </section>
+</main>
 
-<footer id="contact">
-    <h2>HIGHCOPIES</h2>
-    <p>Votre style, notre priorité.</p>
-    <p>Commandes disponibles sur WhatsApp.</p>
-    <p>© 2026 HIGHCOPIES - Tous droits réservés.</p>
+<footer>
+  <a href="#home" class="logo">HIGH<span>COPIES</span></a>
+  <p>Votre style, votre identité.</p>
+  <p>© 2026 HIGHCOPIES. Tous droits réservés.</p>
+  <a href="/admin">Administration</a>
 </footer>
 
-<script>
-const WHATSAPP = "212618038231";
+<dialog id="dlg">
+  <form id="form" class="order-form">
+    <button type="button" id="close" class="close">×</button>
+    <p class="eyebrow">FINALISER VOTRE COMMANDE</p>
+    <h2>Vos informations</h2>
+    <div id="summary"></div>
 
-function commander(nom, prix) {
-    const message =
-        "Bonjour HIGHCOPIES, je souhaite commander : " +
-        nom + " au prix de " + prix + " DH.";
+    <label>Nom complet
+      <input name="name" required minlength="2" placeholder="Votre nom">
+    </label>
 
-    const lien = "https://wa.me/" + WHATSAPP +
-        "?text=" + encodeURIComponent(message);
+    <label>Numéro de téléphone
+      <input name="phone" required placeholder="06XXXXXXXX">
+    </label>
 
-    window.open(lien, "_blank");
-}
-</script>
+    <label>Adresse de livraison
+      <textarea name="address" required minlength="5"
+        placeholder="Ville, quartier, adresse complète"></textarea>
+    </label>
+
+    <label>Taille
+      <select id="size"></select>
+    </label>
+
+    <label>Quantité
+      <input id="qty" type="number" value="1" min="1" max="20">
+    </label>
+
+    <p id="total"></p>
+    <p id="err" class="error" hidden></p>
+    <button id="submit" class="primary-btn" type="submit">
+      Confirmer la commande
+    </button>
+  </form>
+
+  <div id="done" hidden class="order-form">
+    <h2>Commande enregistrée !</h2>
+    <p>Votre référence :</p>
+    <strong id="ref"></strong>
+    <button id="done-close" class="primary-btn">Fermer</button>
+  </div>
+</dialog>
 
 </body>
 </html>
