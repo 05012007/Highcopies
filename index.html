@@ -1,18 +1,116 @@
 <!doctype html>
 <html lang="fr">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Highcopies | Mode et streetwear</title>
 <meta name="description" content="Highcopies : vêtements et mode streetwear. Choisissez, commandez en 30 secondes, on vous appelle pour confirmer.">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Unbounded:wght@700;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/style.css">
+<style>
+:root{--paper:#F2F4F9;--ink:#0D1233;--cobalt:#2438FF;--sun:#FFC53D;--mist:#DDE2F0;--white:#fff;--red:#D6293E;--ok:#127A4B;
+--display:'Unbounded','Arial Black',Impact,sans-serif;--body:'DM Sans',system-ui,'Segoe UI',Arial,sans-serif;--pad:clamp(16px,4vw,48px)}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 1rem/1.55 var(--body)}
+img{max-width:100%;display:block}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--cobalt);outline-offset:2px}
+[hidden]{display:none!important}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;border:2px solid var(--ink);background:var(--ink);color:var(--white);
+padding:.7rem 1.3rem;border-radius:999px;font-weight:700;cursor:pointer;text-decoration:none;transition:background .15s,color .15s,border-color .15s}
+.btn:hover{background:var(--cobalt);border-color:var(--cobalt)}
+.btn.ghost{background:transparent;color:var(--ink)}
+.btn.ghost:hover{background:var(--ink);color:var(--white);border-color:var(--ink)}
+.btn.sun{background:var(--sun);border-color:var(--sun);color:var(--ink)}
+.btn.danger{background:var(--red);border-color:var(--red)}
+.btn.small{padding:.35rem .8rem;font-size:.85rem}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+
+/* ----- Boutique ----- */
+.top{display:flex;justify-content:space-between;align-items:center;padding:18px var(--pad);position:absolute;inset:0 0 auto 0;z-index:2}
+.logo{font:900 1.1rem var(--display);letter-spacing:-.04em;color:var(--ink);text-decoration:none}
+.hero{position:relative;min-height:92vh;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden;padding:0 var(--pad)}
+.hero-copy{max-width:30rem;margin-bottom:clamp(20px,4vw,48px);display:grid;gap:18px;justify-items:start}
+.hero-copy p{margin:0;font-size:clamp(1.1rem,2vw,1.5rem);font-weight:500;line-height:1.35}
+.wordmark{font:900 clamp(2.4rem,11.2vw,13rem)/.8 var(--display);letter-spacing:-.06em;color:var(--cobalt);margin:0 0 -.07em -.04em;white-space:nowrap;user-select:none}
+.band{background:var(--ink);color:var(--sun);font:700 .95rem var(--display);padding:14px var(--pad);display:flex;gap:2.5rem;flex-wrap:wrap;justify-content:space-between}
+.shop{padding:clamp(40px,7vw,96px) var(--pad)}
+.shop-head{display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:end;margin-bottom:28px}
+.shop h2{font:900 clamp(1.8rem,4.5vw,3.2rem)/1 var(--display);letter-spacing:-.04em;margin:0}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:2px solid var(--ink);background:transparent;border-radius:999px;padding:.3rem .95rem;font-weight:700;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--white)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:28px 20px}
+.card{display:flex;flex-direction:column;gap:12px}
+.pic{position:relative;aspect-ratio:4/5;background:var(--mist);overflow:hidden;border-radius:6px}
+.pic img{width:100%;height:100%;object-fit:cover;transition:transform .5s}
+.card:hover .pic img{transform:scale(1.04)}
+.ph{display:grid;place-items:center;width:100%;height:100%;font:900 7rem var(--display);color:var(--white)}
+.ph.c0{background:var(--cobalt)}.ph.c1{background:var(--ink)}.ph.c2{background:var(--sun);color:var(--ink)}.ph.c3{background:#7C88FF}
+.tag{position:absolute;top:10px;left:10px;background:var(--sun);font-weight:700;font-size:.8rem;padding:.2rem .7rem;border-radius:999px}
+.card h3{margin:0;font-size:1.05rem;line-height:1.3}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.price{font:700 1rem var(--display)}
+.muted{color:#5A6285;font-size:.9rem}
+.empty{padding:60px 0;text-align:center;font-size:1.1rem}
+footer{padding:36px var(--pad);border-top:2px solid var(--ink);display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
+dialog{border:0;border-radius:14px;padding:0;width:min(520px,calc(100% - 24px));background:var(--paper);color:var(--ink);box-shadow:0 30px 80px rgba(13,18,51,.4)}
+dialog::backdrop{background:rgba(13,18,51,.65)}
+.dlg{padding:24px;display:grid;gap:14px}
+.dlg h2{font:900 1.35rem/1.1 var(--display);letter-spacing:-.03em;margin:0}
+.dlg .head{display:flex;justify-content:space-between;align-items:start;gap:12px}
+.x{border:0;background:var(--mist);width:36px;height:36px;border-radius:50%;cursor:pointer;font-size:1.2rem;line-height:1}
+label{display:grid;gap:5px;font-weight:700;font-size:.92rem}
+input,select,textarea{border:2px solid var(--mist);background:var(--white);border-radius:8px;padding:.6rem .75rem;width:100%}
+input:focus,select:focus,textarea:focus{border-color:var(--cobalt);outline:none}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.summary{display:flex;gap:12px;align-items:center;background:var(--white);border-radius:10px;padding:10px}
+.summary .pic{width:64px;aspect-ratio:1;flex:none}.summary .ph{font-size:2rem}
+.total{display:flex;justify-content:space-between;font:700 1.1rem var(--display)}
+.msg{padding:.6rem .8rem;border-radius:8px;font-weight:700}
+.msg.err{background:#FDE6E9;color:var(--red)}.msg.ok{background:#DDF3E8;color:var(--ok)}
+.done{text-align:center;padding:12px 0;display:grid;gap:10px}
+.done .ref{font:900 2rem var(--display);color:var(--cobalt)}
+@media(max-width:480px){.two{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+
+/* ----- Administration ----- */
+.adm{background:var(--paper);min-height:100vh}
+.login{min-height:100vh;display:grid;place-items:center;padding:20px}
+.login form{background:var(--white);padding:28px;border-radius:14px;width:min(400px,100%);display:grid;gap:14px}
+.login h1{font:900 1.6rem var(--display);letter-spacing:-.04em;margin:0;color:var(--cobalt)}
+.bar{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;padding:14px var(--pad);background:var(--ink);color:var(--white)}
+.bar .logo{color:var(--sun)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tab{border:0;background:transparent;color:var(--white);padding:.45rem 1rem;border-radius:999px;font-weight:700;cursor:pointer}
+.tab[aria-selected=true]{background:var(--cobalt)}
+.main{padding:28px var(--pad);display:grid;gap:22px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px}
+.stat{background:var(--white);border-radius:12px;padding:16px}
+.stat b{display:block;font:900 1.8rem var(--display);letter-spacing:-.04em}
+.stat.hot{background:var(--sun)}
+.tools{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center}
+.tools select,.tools input{width:auto;min-width:160px}
+.wrap{overflow-x:auto;background:var(--white);border-radius:12px}
+table{border-collapse:collapse;width:100%;min-width:760px}
+th,td{padding:12px 14px;text-align:left;vertical-align:top;border-bottom:1px solid var(--mist)}
+th{font-size:.85rem;color:#5A6285}
+td .thumb{width:52px;height:52px;border-radius:6px;object-fit:cover;background:var(--mist)}
+.acts{display:flex;gap:6px;flex-wrap:wrap}
+.badge{display:inline-block;padding:.15rem .7rem;border-radius:999px;font-weight:700;font-size:.82rem;background:var(--mist)}
+.badge.nouvelle{background:var(--sun)}.badge.confirmée{background:#CBD2FF}.badge.expédiée{background:#BFE3FF}
+.badge.livrée{background:#C6EBD7}.badge.annulée{background:#F6C9CF}.badge.off{background:var(--mist);color:#5A6285}
+.pass{max-width:420px;background:var(--white);padding:22px;border-radius:12px;display:grid;gap:14px}
+.check{display:flex;align-items:center;gap:8px}.check input{width:auto}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--white);padding:.7rem 1.2rem;border-radius:999px;font-weight:700;z-index:50}
+
+</style>
 </head>
 <body>
 <header class="hero">
-  <div class="top"><a class="logo" href="/">highcopies</a><a class="btn ghost small" href="#boutique">Voir la boutique</a></div>
+  <div class="top"><a class="logo" href="./">highcopies</a><a class="btn ghost small" href="#boutique">Voir la boutique</a></div>
   <div class="hero-copy">
     <p>Des pièces qui se remarquent. Choisissez, commandez, on vous appelle pour confirmer.</p>
     <a class="btn" href="#boutique">Découvrir les produits</a>
@@ -22,7 +120,7 @@
 <div class="band"><span>Commande en 30 secondes</span><span>Confirmation par téléphone</span><span>Livraison à votre adresse</span></div>
 <main class="shop" id="boutique">
   <div class="shop-head"><h2>La boutique</h2><div class="chips" id="chips" role="group" aria-label="Catégories"></div></div>
-  <div class="grid" id="grid" aria-live="polite"></div>
+  <div class="grid" id="grid" aria-live="polite"><p class="empty">Chargement...</p></div>
 </main>
 <footer><span class="logo">highcopies</span><span class="muted">© <span id="year"></span> Highcopies. Tous droits réservés.</span></footer>
 
@@ -48,6 +146,362 @@
     <button class="btn" id="done-close" type="button">Continuer mes achats</button>
   </div>
 </dialog>
-<script src="/app.js"></script>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getFirestore, collection, getDocs, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+/* ====== 1) COLLEZ ICI VOTRE CONFIGURATION FIREBASE ====== */
+const firebaseConfig = {
+  apiKey: "COLLEZ_ICI",
+  authDomain: "COLLEZ_ICI",
+  projectId: "COLLEZ_ICI",
+  storageBucket: "COLLEZ_ICI",
+  messagingSenderId: "COLLEZ_ICI",
+  appId: "COLLEZ_ICI"
+};
+/* ======================================================== */
+
+const $ = id => document.getElementById(id);
+const fmt = n => new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 2 }).format(n) + ' DH';
+let db, products = [], current = null, cat = 'Tous';
+
+function h(tag, attrs, ...kids) {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (k === 'class') el.className = v; else if (k.startsWith('on')) el.addEventListener(k.slice(2), v); else el.setAttribute(k, v);
+  }
+  kids.flat().forEach(c => el.append(c));
+  return el;
+}
+function pic(p) {
+  const box = h('div', { class: 'pic' });
+  if (p.image) box.append(h('img', { src: p.image, alt: p.name, loading: 'lazy' }));
+  else { let s = 0; for (const c of p.name) s += c.charCodeAt(0); box.append(h('div', { class: 'ph c' + (s % 4) }, p.name.trim()[0].toUpperCase())); }
+  return box;
+}
+function render() {
+  const cats = ['Tous', ...new Set(products.map(p => p.category))];
+  $('chips').replaceChildren(...cats.map(c =>
+    h('button', { class: 'chip', type: 'button', 'aria-pressed': String(c === cat), onclick: () => { cat = c; render(); } }, c)));
+  const list = products.filter(p => cat === 'Tous' || p.category === cat);
+  if (!list.length) { $('grid').replaceChildren(h('p', { class: 'empty' }, 'Aucun produit pour le moment. Revenez bientôt.')); return; }
+  $('grid').replaceChildren(...list.map(p => {
+    const box = pic(p);
+    if (!p.available) box.append(h('span', { class: 'tag' }, 'Épuisé'));
+    const btn = h('button', { class: 'btn small', type: 'button', onclick: () => openOrder(p) }, 'Commander');
+    if (!p.available) btn.disabled = true;
+    return h('article', { class: 'card' }, box,
+      h('div', { class: 'row' }, h('h3', {}, p.name), h('span', { class: 'price' }, fmt(p.price))),
+      h('p', { class: 'muted' }, p.description || ''),
+      h('div', { class: 'row' }, h('span', { class: 'muted' }, p.category), btn));
+  }));
+}
+function updateTotal() {
+  const q = Math.max(1, Number($('qty').value) || 1);
+  $('total').textContent = current ? fmt(current.price * q) : '';
+}
+function openOrder(p) {
+  current = p;
+  $('form').reset(); $('form').hidden = false; $('done').hidden = true; $('err').hidden = true;
+  $('summary').replaceChildren(pic(p), h('div', {}, h('strong', {}, p.name), h('div', { class: 'muted' }, fmt(p.price))));
+  const sz = $('size');
+  sz.replaceChildren(...(p.sizes.length ? p.sizes.map(s => h('option', { value: s }, s)) : [h('option', { value: '' }, 'Taille unique')]));
+  sz.disabled = !p.sizes.length;
+  updateTotal(); $('dlg').showModal();
+}
+async function load() {
+  try {
+    if (firebaseConfig.apiKey === 'COLLEZ_ICI') throw new Error('config');
+    db = getFirestore(initializeApp(firebaseConfig));
+    const snap = await getDocs(collection(db, 'products'));
+    products = snap.docs.map(d => ({ id: d.id, sizes: [], category: 'Divers', available: true, ...d.data() }))
+      .sort((a, b) => (a.createdAt?.seconds || 0) - (b.createdAt?.seconds || 0));
+  } catch (e) {
+    const m = e.message === 'config' ? 'Le site n’est pas encore configuré (Firebase).' : 'Impossible de charger les produits. Réessayez.';
+    $('grid').replaceChildren(h('p', { class: 'empty' }, m)); return;
+  }
+  render();
+}
+$('qty').addEventListener('input', updateTotal);
+$('close').addEventListener('click', () => $('dlg').close());
+$('done-close').addEventListener('click', () => $('dlg').close());
+$('form').addEventListener('submit', async e => {
+  e.preventDefault();
+  const f = new FormData($('form')), err = $('err');
+  err.hidden = true;
+  const name = f.get('name').trim(), phone = f.get('phone').trim(), address = f.get('address').trim();
+  const qty = Math.floor(Number($('qty').value));
+  if (name.length < 2 || address.length < 5 || !/^[+0-9 ()\-]{8,20}$/.test(phone) || !(qty >= 1 && qty <= 20)) {
+    err.textContent = 'Vérifiez votre nom, un numéro de téléphone valide, votre adresse et une quantité entre 1 et 20.'; err.hidden = false; return;
+  }
+  $('submit').disabled = true;
+  try {
+    const ref = await addDoc(collection(db, 'orders'), {
+      name, phone, address, productId: current.id, productName: current.name,
+      size: $('size').disabled ? '' : $('size').value, qty, unitPrice: Number(current.price),
+      status: 'nouvelle', createdAt: serverTimestamp()
+    });
+    $('ref').textContent = 'HC-' + ref.id.slice(0, 5).toUpperCase();
+    $('form').hidden = true; $('done').hidden = false;
+  } catch (x) { err.textContent = 'La commande n’a pas pu être envoyée. Réessayez dans un instant.'; err.hidden = false; }
+  $('submit').disabled = false;
+});
+$('year').textContent = new Date().getFullYear();
+load();
+</script>
+</body>
+</html><!doctype html>
+<html lang="fr">
+<head>
+<title>Highcopies | Mode et streetwear</title>
+<meta name="description" content="Highcopies : vêtements et mode streetwear. Choisissez, commandez en 30 secondes, on vous appelle pour confirmer.">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Unbounded:wght@700;900&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#F2F4F9;--ink:#0D1233;--cobalt:#2438FF;--sun:#FFC53D;--mist:#DDE2F0;--white:#fff;--red:#D6293E;--ok:#127A4B;
+--display:'Unbounded','Arial Black',Impact,sans-serif;--body:'DM Sans',system-ui,'Segoe UI',Arial,sans-serif;--pad:clamp(16px,4vw,48px)}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 1rem/1.55 var(--body)}
+img{max-width:100%;display:block}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--cobalt);outline-offset:2px}
+[hidden]{display:none!important}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;border:2px solid var(--ink);background:var(--ink);color:var(--white);
+padding:.7rem 1.3rem;border-radius:999px;font-weight:700;cursor:pointer;text-decoration:none;transition:background .15s,color .15s,border-color .15s}
+.btn:hover{background:var(--cobalt);border-color:var(--cobalt)}
+.btn.ghost{background:transparent;color:var(--ink)}
+.btn.ghost:hover{background:var(--ink);color:var(--white);border-color:var(--ink)}
+.btn.sun{background:var(--sun);border-color:var(--sun);color:var(--ink)}
+.btn.danger{background:var(--red);border-color:var(--red)}
+.btn.small{padding:.35rem .8rem;font-size:.85rem}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+
+/* ----- Boutique ----- */
+.top{display:flex;justify-content:space-between;align-items:center;padding:18px var(--pad);position:absolute;inset:0 0 auto 0;z-index:2}
+.logo{font:900 1.1rem var(--display);letter-spacing:-.04em;color:var(--ink);text-decoration:none}
+.hero{position:relative;min-height:92vh;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden;padding:0 var(--pad)}
+.hero-copy{max-width:30rem;margin-bottom:clamp(20px,4vw,48px);display:grid;gap:18px;justify-items:start}
+.hero-copy p{margin:0;font-size:clamp(1.1rem,2vw,1.5rem);font-weight:500;line-height:1.35}
+.wordmark{font:900 clamp(2.4rem,11.2vw,13rem)/.8 var(--display);letter-spacing:-.06em;color:var(--cobalt);margin:0 0 -.07em -.04em;white-space:nowrap;user-select:none}
+.band{background:var(--ink);color:var(--sun);font:700 .95rem var(--display);padding:14px var(--pad);display:flex;gap:2.5rem;flex-wrap:wrap;justify-content:space-between}
+.shop{padding:clamp(40px,7vw,96px) var(--pad)}
+.shop-head{display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:end;margin-bottom:28px}
+.shop h2{font:900 clamp(1.8rem,4.5vw,3.2rem)/1 var(--display);letter-spacing:-.04em;margin:0}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:2px solid var(--ink);background:transparent;border-radius:999px;padding:.3rem .95rem;font-weight:700;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--white)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:28px 20px}
+.card{display:flex;flex-direction:column;gap:12px}
+.pic{position:relative;aspect-ratio:4/5;background:var(--mist);overflow:hidden;border-radius:6px}
+.pic img{width:100%;height:100%;object-fit:cover;transition:transform .5s}
+.card:hover .pic img{transform:scale(1.04)}
+.ph{display:grid;place-items:center;width:100%;height:100%;font:900 7rem var(--display);color:var(--white)}
+.ph.c0{background:var(--cobalt)}.ph.c1{background:var(--ink)}.ph.c2{background:var(--sun);color:var(--ink)}.ph.c3{background:#7C88FF}
+.tag{position:absolute;top:10px;left:10px;background:var(--sun);font-weight:700;font-size:.8rem;padding:.2rem .7rem;border-radius:999px}
+.card h3{margin:0;font-size:1.05rem;line-height:1.3}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.price{font:700 1rem var(--display)}
+.muted{color:#5A6285;font-size:.9rem}
+.empty{padding:60px 0;text-align:center;font-size:1.1rem}
+footer{padding:36px var(--pad);border-top:2px solid var(--ink);display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
+dialog{border:0;border-radius:14px;padding:0;width:min(520px,calc(100% - 24px));background:var(--paper);color:var(--ink);box-shadow:0 30px 80px rgba(13,18,51,.4)}
+dialog::backdrop{background:rgba(13,18,51,.65)}
+.dlg{padding:24px;display:grid;gap:14px}
+.dlg h2{font:900 1.35rem/1.1 var(--display);letter-spacing:-.03em;margin:0}
+.dlg .head{display:flex;justify-content:space-between;align-items:start;gap:12px}
+.x{border:0;background:var(--mist);width:36px;height:36px;border-radius:50%;cursor:pointer;font-size:1.2rem;line-height:1}
+label{display:grid;gap:5px;font-weight:700;font-size:.92rem}
+input,select,textarea{border:2px solid var(--mist);background:var(--white);border-radius:8px;padding:.6rem .75rem;width:100%}
+input:focus,select:focus,textarea:focus{border-color:var(--cobalt);outline:none}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.summary{display:flex;gap:12px;align-items:center;background:var(--white);border-radius:10px;padding:10px}
+.summary .pic{width:64px;aspect-ratio:1;flex:none}.summary .ph{font-size:2rem}
+.total{display:flex;justify-content:space-between;font:700 1.1rem var(--display)}
+.msg{padding:.6rem .8rem;border-radius:8px;font-weight:700}
+.msg.err{background:#FDE6E9;color:var(--red)}.msg.ok{background:#DDF3E8;color:var(--ok)}
+.done{text-align:center;padding:12px 0;display:grid;gap:10px}
+.done .ref{font:900 2rem var(--display);color:var(--cobalt)}
+@media(max-width:480px){.two{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+
+/* ----- Administration ----- */
+.adm{background:var(--paper);min-height:100vh}
+.login{min-height:100vh;display:grid;place-items:center;padding:20px}
+.login form{background:var(--white);padding:28px;border-radius:14px;width:min(400px,100%);display:grid;gap:14px}
+.login h1{font:900 1.6rem var(--display);letter-spacing:-.04em;margin:0;color:var(--cobalt)}
+.bar{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;padding:14px var(--pad);background:var(--ink);color:var(--white)}
+.bar .logo{color:var(--sun)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tab{border:0;background:transparent;color:var(--white);padding:.45rem 1rem;border-radius:999px;font-weight:700;cursor:pointer}
+.tab[aria-selected=true]{background:var(--cobalt)}
+.main{padding:28px var(--pad);display:grid;gap:22px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px}
+.stat{background:var(--white);border-radius:12px;padding:16px}
+.stat b{display:block;font:900 1.8rem var(--display);letter-spacing:-.04em}
+.stat.hot{background:var(--sun)}
+.tools{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center}
+.tools select,.tools input{width:auto;min-width:160px}
+.wrap{overflow-x:auto;background:var(--white);border-radius:12px}
+table{border-collapse:collapse;width:100%;min-width:760px}
+th,td{padding:12px 14px;text-align:left;vertical-align:top;border-bottom:1px solid var(--mist)}
+th{font-size:.85rem;color:#5A6285}
+td .thumb{width:52px;height:52px;border-radius:6px;object-fit:cover;background:var(--mist)}
+.acts{display:flex;gap:6px;flex-wrap:wrap}
+.badge{display:inline-block;padding:.15rem .7rem;border-radius:999px;font-weight:700;font-size:.82rem;background:var(--mist)}
+.badge.nouvelle{background:var(--sun)}.badge.confirmée{background:#CBD2FF}.badge.expédiée{background:#BFE3FF}
+.badge.livrée{background:#C6EBD7}.badge.annulée{background:#F6C9CF}.badge.off{background:var(--mist);color:#5A6285}
+.pass{max-width:420px;background:var(--white);padding:22px;border-radius:12px;display:grid;gap:14px}
+.check{display:flex;align-items:center;gap:8px}.check input{width:auto}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--white);padding:.7rem 1.2rem;border-radius:999px;font-weight:700;z-index:50}
+
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="top"><a class="logo" href="./">highcopies</a><a class="btn ghost small" href="#boutique">Voir la boutique</a></div>
+  <div class="hero-copy">
+    <p>Des pièces qui se remarquent. Choisissez, commandez, on vous appelle pour confirmer.</p>
+    <a class="btn" href="#boutique">Découvrir les produits</a>
+  </div>
+  <h1 class="wordmark">highcopies</h1>
+</header>
+<div class="band"><span>Commande en 30 secondes</span><span>Confirmation par téléphone</span><span>Livraison à votre adresse</span></div>
+<main class="shop" id="boutique">
+  <div class="shop-head"><h2>La boutique</h2><div class="chips" id="chips" role="group" aria-label="Catégories"></div></div>
+  <div class="grid" id="grid" aria-live="polite"><p class="empty">Chargement...</p></div>
+</main>
+<footer><span class="logo">highcopies</span><span class="muted">© <span id="year"></span> Highcopies. Tous droits réservés.</span></footer>
+
+<dialog id="dlg" aria-labelledby="dlg-title">
+  <form class="dlg" id="form" novalidate>
+    <div class="head"><h2 id="dlg-title">Passer commande</h2><button type="button" class="x" id="close" aria-label="Fermer">&times;</button></div>
+    <div class="summary" id="summary"></div>
+    <div class="two">
+      <label>Taille<select id="size" name="size"></select></label>
+      <label>Quantité<input id="qty" name="qty" type="number" min="1" max="20" value="1" required></label>
+    </div>
+    <label>Nom complet<input name="name" autocomplete="name" required maxlength="80"></label>
+    <label>Téléphone<input name="phone" type="tel" autocomplete="tel" placeholder="06 12 34 56 78" required maxlength="20"></label>
+    <label>Adresse de livraison<textarea name="address" rows="2" autocomplete="street-address" required maxlength="250"></textarea></label>
+    <div class="total"><span>Total</span><span id="total"></span></div>
+    <div class="msg err" id="err" hidden></div>
+    <button class="btn" id="submit" type="submit">Confirmer la commande</button>
+  </form>
+  <div class="dlg done" id="done" hidden>
+    <h2>Commande envoyée</h2>
+    <div class="ref" id="ref"></div>
+    <p>Merci ! Nous vous appelons très bientôt pour confirmer la livraison. Gardez ce numéro de commande.</p>
+    <button class="btn" id="done-close" type="button">Continuer mes achats</button>
+  </div>
+</dialog>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getFirestore, collection, getDocs, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+/* ====== 1) COLLEZ ICI VOTRE CONFIGURATION FIREBASE ====== */
+const firebaseConfig = {
+  apiKey: "COLLEZ_ICI",
+  authDomain: "COLLEZ_ICI",
+  projectId: "COLLEZ_ICI",
+  storageBucket: "COLLEZ_ICI",
+  messagingSenderId: "COLLEZ_ICI",
+  appId: "COLLEZ_ICI"
+};
+/* ======================================================== */
+
+const $ = id => document.getElementById(id);
+const fmt = n => new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 2 }).format(n) + ' DH';
+let db, products = [], current = null, cat = 'Tous';
+
+function h(tag, attrs, ...kids) {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (k === 'class') el.className = v; else if (k.startsWith('on')) el.addEventListener(k.slice(2), v); else el.setAttribute(k, v);
+  }
+  kids.flat().forEach(c => el.append(c));
+  return el;
+}
+function pic(p) {
+  const box = h('div', { class: 'pic' });
+  if (p.image) box.append(h('img', { src: p.image, alt: p.name, loading: 'lazy' }));
+  else { let s = 0; for (const c of p.name) s += c.charCodeAt(0); box.append(h('div', { class: 'ph c' + (s % 4) }, p.name.trim()[0].toUpperCase())); }
+  return box;
+}
+function render() {
+  const cats = ['Tous', ...new Set(products.map(p => p.category))];
+  $('chips').replaceChildren(...cats.map(c =>
+    h('button', { class: 'chip', type: 'button', 'aria-pressed': String(c === cat), onclick: () => { cat = c; render(); } }, c)));
+  const list = products.filter(p => cat === 'Tous' || p.category === cat);
+  if (!list.length) { $('grid').replaceChildren(h('p', { class: 'empty' }, 'Aucun produit pour le moment. Revenez bientôt.')); return; }
+  $('grid').replaceChildren(...list.map(p => {
+    const box = pic(p);
+    if (!p.available) box.append(h('span', { class: 'tag' }, 'Épuisé'));
+    const btn = h('button', { class: 'btn small', type: 'button', onclick: () => openOrder(p) }, 'Commander');
+    if (!p.available) btn.disabled = true;
+    return h('article', { class: 'card' }, box,
+      h('div', { class: 'row' }, h('h3', {}, p.name), h('span', { class: 'price' }, fmt(p.price))),
+      h('p', { class: 'muted' }, p.description || ''),
+      h('div', { class: 'row' }, h('span', { class: 'muted' }, p.category), btn));
+  }));
+}
+function updateTotal() {
+  const q = Math.max(1, Number($('qty').value) || 1);
+  $('total').textContent = current ? fmt(current.price * q) : '';
+}
+function openOrder(p) {
+  current = p;
+  $('form').reset(); $('form').hidden = false; $('done').hidden = true; $('err').hidden = true;
+  $('summary').replaceChildren(pic(p), h('div', {}, h('strong', {}, p.name), h('div', { class: 'muted' }, fmt(p.price))));
+  const sz = $('size');
+  sz.replaceChildren(...(p.sizes.length ? p.sizes.map(s => h('option', { value: s }, s)) : [h('option', { value: '' }, 'Taille unique')]));
+  sz.disabled = !p.sizes.length;
+  updateTotal(); $('dlg').showModal();
+}
+async function load() {
+  try {
+    if (firebaseConfig.apiKey === 'COLLEZ_ICI') throw new Error('config');
+    db = getFirestore(initializeApp(firebaseConfig));
+    const snap = await getDocs(collection(db, 'products'));
+    products = snap.docs.map(d => ({ id: d.id, sizes: [], category: 'Divers', available: true, ...d.data() }))
+      .sort((a, b) => (a.createdAt?.seconds || 0) - (b.createdAt?.seconds || 0));
+  } catch (e) {
+    const m = e.message === 'config' ? 'Le site n’est pas encore configuré (Firebase).' : 'Impossible de charger les produits. Réessayez.';
+    $('grid').replaceChildren(h('p', { class: 'empty' }, m)); return;
+  }
+  render();
+}
+$('qty').addEventListener('input', updateTotal);
+$('close').addEventListener('click', () => $('dlg').close());
+$('done-close').addEventListener('click', () => $('dlg').close());
+$('form').addEventListener('submit', async e => {
+  e.preventDefault();
+  const f = new FormData($('form')), err = $('err');
+  err.hidden = true;
+  const name = f.get('name').trim(), phone = f.get('phone').trim(), address = f.get('address').trim();
+  const qty = Math.floor(Number($('qty').value));
+  if (name.length < 2 || address.length < 5 || !/^[+0-9 ()\-]{8,20}$/.test(phone) || !(qty >= 1 && qty <= 20)) {
+    err.textContent = 'Vérifiez votre nom, un numéro de téléphone valide, votre adresse et une quantité entre 1 et 20.'; err.hidden = false; return;
+  }
+  $('submit').disabled = true;
+  try {
+    const ref = await addDoc(collection(db, 'orders'), {
+      name, phone, address, productId: current.id, productName: current.name,
+      size: $('size').disabled ? '' : $('size').value, qty, unitPrice: Number(current.price),
+      status: 'nouvelle', createdAt: serverTimestamp()
+    });
+    $('ref').textContent = 'HC-' + ref.id.slice(0, 5).toUpperCase();
+    $('form').hidden = true; $('done').hidden = false;
+  } catch (x) { err.textContent = 'La commande n’a pas pu être envoyée. Réessayez dans un instant.'; err.hidden = false; }
+  $('submit').disabled = false;
+});
+$('year').textContent = new Date().getFullYear();
+load();
+</script>
 </body>
 </html>
