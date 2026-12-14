@@ -113,6 +113,18 @@ dialog::backdrop{background:rgba(23,19,15,.6)}
 @media(max-width:560px){.grid{grid-template-columns:1fr 1fr;gap:16px 12px}.card .body{padding:10px}.card h3{font-size:.92rem}.price{font-size:1rem}.ph{font-size:3.4rem}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 
+/* division Vêtements / Espadrilles */
+.split{max-width:1360px;margin:0 auto;padding:16px var(--pad) 0;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.split button{display:flex;align-items:center;justify-content:space-between;gap:12px;border:2px solid var(--ink);background:#fff;border-radius:18px;padding:16px 24px;cursor:pointer;text-align:left;transition:background .15s,color .15s,transform .15s}
+.split button:hover{transform:translateY(-2px)}
+.split strong{display:block;font:800 1.45rem var(--serif);letter-spacing:-.02em}
+.split small{display:block;color:var(--muted);font-weight:700}
+.split .arrow{font-size:1.5rem;font-weight:800}
+.split button[aria-pressed=true]{background:var(--ink);color:#fff}
+.split button[aria-pressed=true] small{color:#D8CFC0}
+.split button[aria-pressed=true] .arrow{color:var(--accent)}
+@media(max-width:560px){.split{gap:8px}.split button{padding:12px 14px}.split strong{font-size:1.05rem}.split .arrow{display:none}}
+
 /* ===== ADMINISTRATION ===== */
 body.adm{background:#EFEAE0}
 .login{min-height:100vh;display:grid;place-items:center;padding:20px}
@@ -177,6 +189,11 @@ body.adm{background:#EFEAE0}
     </div>
   </header>
 
+  <nav class="split" aria-label="Choisir un rayon">
+    <button type="button" id="type-v" data-type="vetements" aria-pressed="false"><span><strong>Vêtements</strong><small id="cnt-v"></small></span><span class="arrow" aria-hidden="true">&rarr;</span></button>
+    <button type="button" id="type-e" data-type="espadrilles" aria-pressed="false"><span><strong>Espadrilles</strong><small id="cnt-e"></small></span><span class="arrow" aria-hidden="true">&rarr;</span></button>
+  </nav>
+
   <section class="hero">
     <div>
       <h1 id="hero-title"></h1>
@@ -193,7 +210,7 @@ body.adm{background:#EFEAE0}
   </div>
 
   <main class="shop" id="boutique">
-    <h2>La boutique</h2>
+    <h2 id="shop-title">La boutique</h2>
     <div class="toolbar">
       <div class="cats" id="cats" role="group" aria-label="Catégories"></div>
       <div class="sortbox"><span class="muted" id="count"></span>
@@ -327,9 +344,10 @@ body.adm{background:#EFEAE0}
         <label class="full">Nom du produit<input name="pname" required maxlength="80"></label>
         <label>Prix (DH)<input name="price" type="number" min="0" step="0.01" required></label>
         <label>Ancien prix barré (facultatif)<input name="oldprice" type="number" min="0" step="0.01"></label>
+        <label>Rayon<select name="type"><option value="vetements">Vêtements</option><option value="espadrilles">Espadrilles</option></select></label>
         <label>Catégorie<input name="category" required maxlength="40" list="p-cats" placeholder="T-shirts"></label>
         <label>Stock (facultatif)<input name="stock" type="number" min="0" step="1" placeholder="vide = illimité"></label>
-        <label class="full">Tailles (séparées par une virgule, vide si taille unique)<input name="sizes" placeholder="S, M, L, XL"></label>
+        <label>Tailles (séparées par une virgule)<input name="sizes" placeholder="S, M, L, XL"></label>
         <label class="full">Description<textarea name="description" rows="3" maxlength="600"></textarea></label>
         <label class="full">Photo (PNG, JPG ou WEBP)<input id="p-file" type="file" accept="image/png,image/jpeg,image/webp"></label>
         <div class="full prev" id="p-prev" hidden></div>
@@ -341,16 +359,15 @@ body.adm{background:#EFEAE0}
     </form>
   </dialog>
 </div>
-
 <script>
-/* ====== COLLEZ ICI VOTRE CONFIGURATION FIREBASE (une seule fois) ====== */
+/* ====== CONFIGURATION FIREBASE du projet laasfour-5b517 ====== */
 window.FIREBASE_CONFIG = {
-  apiKey: "COLLEZ_ICI",
-  authDomain: "COLLEZ_ICI",
-  projectId: "COLLEZ_ICI",
-  storageBucket: "COLLEZ_ICI",
-  messagingSenderId: "COLLEZ_ICI",
-  appId: "COLLEZ_ICI"
+  apiKey: "AIzaSyBjzdQkHRp2VePwpVL2LNHiOscbG07gBeU",
+  authDomain: "laasfour-5b517.firebaseapp.com",
+  projectId: "laasfour-5b517",
+  storageBucket: "laasfour-5b517.firebasestorage.app",
+  messagingSenderId: "406353919598",
+  appId: "1:406353919598:web:4eaa2b50d45629f195307f"
 };
 /* ======================================================================== */
 
@@ -380,7 +397,7 @@ const fmt = n => new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 2 }).fo
 const DEFAULTS = { storeName: 'highcopies', announcement: 'Nouvelle collection disponible', heroTitle: 'La mode qui se remarque.',
   heroText: 'Des pièces choisies avec soin. Commandez en 30 secondes, nous vous appelons pour confirmer.', cta: 'Découvrir la collection',
   band1: 'Commande en 30 secondes', band2: 'Confirmation par téléphone', band3: 'Livraison à votre adresse', phone: '', footer: 'Tous droits réservés.', accent: '#E4572E' };
-let db, products = [], settings = { ...DEFAULTS }, current = null, cat = 'Tous', selSize = '';
+let db, products = [], settings = { ...DEFAULTS }, current = null, cat = 'Tous', selSize = '', type = '';
 
 function h(tag, attrs, ...kids) {
   const el = document.createElement(tag);
@@ -425,10 +442,17 @@ function collage() {
   }));
 }
 function render() {
-  const cats = ['Tous', ...new Set(products.map(p => p.category))];
+  const names = { vetements: 'Vêtements', espadrilles: 'Espadrilles' };
+  const cnt = t => { const n = products.filter(p => p.type === t).length; return n + (n > 1 ? ' articles' : ' article'); };
+  $('cnt-v').textContent = cnt('vetements'); $('cnt-e').textContent = cnt('espadrilles');
+  document.querySelectorAll('.split button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.type === type)));
+  $('shop-title').textContent = type ? names[type] : 'La boutique';
+  const pool = products.filter(p => !type || p.type === type);
+  if (cat !== 'Tous' && !pool.some(p => p.category === cat)) cat = 'Tous';
+  const cats = ['Tous', ...new Set(pool.map(p => p.category))];
   $('cats').replaceChildren(...cats.map(c => h('button', { class: 'chip', type: 'button', 'aria-pressed': String(c === cat), onclick: () => { cat = c; render(); } }, c)));
   const q = $('search').value.trim().toLowerCase(), sort = $('sort').value;
-  let list = products.filter(p => (cat === 'Tous' || p.category === cat) && (!q || (p.name + ' ' + p.category + ' ' + (p.description || '')).toLowerCase().includes(q)));
+  let list = pool.filter(p => (cat === 'Tous' || p.category === cat) && (!q || (p.name + ' ' + p.category + ' ' + (p.description || '')).toLowerCase().includes(q)));
   if (sort === 'asc') list.sort((a, b) => a.price - b.price); else if (sort === 'desc') list.sort((a, b) => b.price - a.price);
   else list.sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
   $('count').textContent = list.length + (list.length > 1 ? ' articles' : ' article');
@@ -476,7 +500,7 @@ async function load() {
     try { const s = await getDoc(doc(db, 'settings', 'site')); if (s.exists()) settings = { ...DEFAULTS, ...s.data() }; } catch {}
     applySettings();
     const snap = await getDocs(collection(db, 'products'));
-    products = snap.docs.map(d => ({ id: d.id, sizes: [], category: 'Divers', ...d.data() }));
+    products = snap.docs.map(d => ({ id: d.id, sizes: [], category: 'Divers', type: 'vetements', ...d.data() }));
   } catch (e) {
     applySettings();
     const m = e.message === 'config' ? 'Le site n’est pas encore configuré (Firebase).' : 'Impossible de charger les produits. Réessayez.';
@@ -484,6 +508,9 @@ async function load() {
   }
   collage(); render();
 }
+document.querySelectorAll('.split button').forEach(b => b.addEventListener('click', () => {
+  type = type === b.dataset.type ? '' : b.dataset.type; cat = 'Tous'; render(); $('boutique').scrollIntoView({ behavior: 'smooth' });
+}));
 $('search').addEventListener('input', render);
 $('search').addEventListener('change', () => $('boutique').scrollIntoView({ behavior: 'smooth' }));
 $('sort').addEventListener('change', render);
@@ -517,7 +544,6 @@ $('year').textContent = new Date().getFullYear();
 applySettings(); collage();
 load();
 </script>
-
 <!-- ============ JavaScript : administration ============ -->
 <script type="module">
 import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
@@ -559,7 +585,19 @@ $('login-form').addEventListener('submit', async e => {
   const f = new FormData(e.target), err = $('login-err'); err.hidden = true;
   if (!auth) return;
   try { await signInWithEmailAndPassword(auth, f.get('email').trim(), f.get('password')); e.target.reset(); }
-  catch (x) { err.textContent = x.code === 'auth/too-many-requests' ? 'Trop de tentatives. Réessayez plus tard.' : 'Email ou mot de passe incorrect.'; err.hidden = false; }
+  catch (x) {
+    const MSG = {
+      'auth/invalid-credential': 'Email ou mot de passe incorrect, ou ce compte n’existe pas dans Firebase Authentication.',
+      'auth/wrong-password': 'Mot de passe incorrect.', 'auth/user-not-found': 'Ce compte n’existe pas dans Firebase Authentication.',
+      'auth/invalid-email': 'Format de l’adresse e-mail invalide.',
+      'auth/too-many-requests': 'Trop de tentatives. Réessayez plus tard.',
+      'auth/operation-not-allowed': 'Activez la connexion par e-mail et mot de passe dans Firebase > Authentication > Méthode de connexion.',
+      'auth/unauthorized-domain': 'Ajoutez le domaine de votre site dans Firebase > Authentication > Paramètres > Domaines autorisés.',
+      'auth/network-request-failed': 'Problème de connexion Internet. Réessayez.',
+      'auth/invalid-api-key': 'Clé Firebase invalide dans la configuration du fichier.', 'auth/api-key-not-valid.-please-pass-a-valid-api-key.': 'Clé Firebase invalide dans la configuration du fichier.'
+    };
+    err.textContent = (MSG[x.code] || 'Connexion impossible.') + ' [' + (x.code || 'erreur') + ']'; err.hidden = false;
+  }
 });
 $('logout').addEventListener('click', () => signOut(auth));
 const IDLE_MS = 20 * 60 * 1000;
@@ -568,11 +606,18 @@ function resetIdle() { clearTimeout(idleTimer); idleTimer = setTimeout(() => { t
 function stopApp() { unsubs.forEach(u => u()); unsubs = []; clearTimeout(idleTimer); idleTimer = null; orders = []; products = []; $('app').hidden = true; $('login').hidden = false; }
 async function startApp(user) {
   $('login').hidden = true; $('app').hidden = false; $('a-user').textContent = user.email; resetIdle(); go('dash');
-  const denied = () => { toast('Accès refusé : ce compte n’est pas administrateur.'); signOut(auth); };
+  const denied = error => {
+    console.error('Erreur Firestore dans l’administration :', error);
+    if (error && error.code === 'permission-denied') {
+      toast('Connexion réussie, mais accès refusé par les règles Firestore. Vérifiez l’e-mail administrateur.');
+    } else {
+      toast('Erreur de chargement des données. Consultez la console du navigateur.');
+    }
+  };
   unsubs.push(onSnapshot(query(collection(db, 'orders'), orderBy('createdAt', 'desc')),
     s => { orders = s.docs.map(d => ({ id: d.id, ...d.data() })); renderAll(); }, denied));
   unsubs.push(onSnapshot(collection(db, 'products'),
-    s => { products = s.docs.map(d => ({ id: d.id, sizes: [], ...d.data() })).sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0)); renderAll(); }, denied));
+    s => { products = s.docs.map(d => ({ id: d.id, sizes: [], type: 'vetements', ...d.data() })).sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0)); renderAll(); }, denied));
   try { const s = await getDoc(doc(db, 'settings', 'site')); fillSite({ ...SITE_DEFAULTS, ...(s.exists() ? s.data() : {}) }); } catch { fillSite(SITE_DEFAULTS); }
 }
 function go(v) {
@@ -619,8 +664,7 @@ function renderOrders() {
 $('a-filter').replaceChildren(h('option', { value: '' }, 'Tous les statuts'), ...STATUSES.map(s => h('option', { value: s }, s)));
 $('a-filter').addEventListener('change', renderOrders);
 $('a-q').addEventListener('input', renderOrders);
-
-/* ----- Produits ----- */
+  /* ----- Produits ----- */
 function renderProducts() {
   $('p-cats').replaceChildren(...[...new Set(products.map(p => p.category).filter(Boolean))].map(c => h('option', { value: c })));
   if (!products.length) { $('prod-list').replaceChildren(h('p', { class: 'muted' }, 'Aucun produit. Cliquez sur « Ajouter un produit ».')); return; }
@@ -628,7 +672,7 @@ function renderProducts() {
     const out = p.available === false || (typeof p.stock === 'number' && p.stock <= 0);
     return h('article', { class: 'pcard' },
       (() => { const b = h('div', { class: 'pic' }); b.append(p.image ? h('img', { src: p.image, alt: '' }) : h('div', { class: 'ph c' + (p.name.length % 4) }, p.name.trim()[0] || 'h')); return b; })(),
-      h('div', { class: 'body' }, h('span', { class: 'muted' }, p.category), h('strong', {}, p.name),
+      h('div', { class: 'body' }, h('span', { class: 'muted' }, (p.type === 'espadrilles' ? 'Espadrilles' : 'Vêtements') + ' · ' + p.category), h('strong', {}, p.name),
         h('div', {}, fmt(p.price), p.oldPrice > p.price ? h('span', { class: 'old' }, ' ' + fmt(p.oldPrice)) : null),
         h('div', { class: 'muted' }, (p.sizes.length ? p.sizes.join(', ') + ' · ' : '') + (typeof p.stock === 'number' ? 'Stock : ' + p.stock : 'Stock illimité')),
         h('span', { class: 'pill' + (out ? ' off' : '') }, out ? 'Épuisé' : 'Disponible')),
@@ -655,7 +699,7 @@ function openForm(p) {
     const e = f.elements;
     e.pname.value = p.name; e.price.value = p.price; e.oldprice.value = p.oldPrice ?? ''; e.category.value = p.category;
     e.stock.value = typeof p.stock === 'number' ? p.stock : ''; e.sizes.value = p.sizes.join(', ');
-    e.description.value = p.description || ''; e.available.checked = p.available !== false;
+    e.description.value = p.description || ''; e.available.checked = p.available !== false; e.type.value = p.type || 'vetements';
   }
   image = p ? (p.image || '') : ''; preview(); $('pdlg').showModal();
 }
@@ -684,7 +728,7 @@ $('pform').addEventListener('submit', async e => {
   e.preventDefault(); const f = e.target.elements, err = $('p-err'); err.hidden = true;
   const price = Number(f.price.value), old = f.oldprice.value === '' ? null : Number(f.oldprice.value), stock = f.stock.value === '' ? null : Math.floor(Number(f.stock.value));
   if (!f.pname.value.trim() || !(price >= 0) || (old !== null && !(old >= 0)) || (stock !== null && !(stock >= 0))) { note(err, 'Vérifiez le nom, le prix et le stock.', false); return; }
-  const data = { name: f.pname.value.trim(), price, oldPrice: old, category: f.category.value.trim() || 'Divers', stock,
+  const data = { name: f.pname.value.trim(), price, oldPrice: old, category: f.category.value.trim() || 'Divers', type: f.type.value, stock,
     sizes: f.sizes.value.split(',').map(s => s.trim()).filter(Boolean), description: f.description.value.trim(), image, available: f.available.checked };
   $('p-save').disabled = true;
   try {
