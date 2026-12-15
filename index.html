@@ -81,7 +81,7 @@ dialog::backdrop{background:rgba(23,19,15,.6)}
 .badge.sale{background:var(--accent);color:var(--accent-ink)}.badge.out{background:var(--ink);color:#fff}
 .card .body{padding:14px 14px 16px;display:grid;gap:6px;flex:1;align-content:start}
 .card .cat{font-size:.72rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
-  .card h3{margin:0;font-size:1.02rem;line-height:1.3}
+.card h3{margin:0;font-size:1.02rem;line-height:1.3}
 .prices{display:flex;gap:10px;align-items:baseline}
 .price{font:800 1.15rem var(--serif)}.old{color:var(--muted);text-decoration:line-through;font-size:.9rem}
 .card .btn{margin-top:8px}
@@ -173,24 +173,6 @@ body.adm{background:#EFEAE0}
 .prev{display:flex;gap:12px;align-items:center}.prev .pic{width:90px;height:90px;border-radius:12px}
 .toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:.7rem 1.3rem;border-radius:999px;font-weight:800;z-index:60}
 @media(max-width:860px){.admin{grid-template-columns:1fr}.side{position:static;height:auto;flex-direction:row;flex-wrap:wrap;align-items:center;padding:12px}.side .brand{margin:0 10px 0 4px}.side .who{display:none}.navbtn{padding:.5rem .8rem}.form-grid{grid-template-columns:1fr}.ocard .cols{grid-template-columns:1fr}}
-
-/* ===== GALERIE MULTI-PHOTOS HIGHCOPIES ===== */
-.gallery-main{width:100%;height:300px;border-radius:14px;overflow:hidden;background:var(--sand)}
-.gallery-main img{width:100%;height:100%;object-fit:contain}
-.gallery-thumbs{display:flex;gap:9px;overflow-x:auto;padding:10px 2px}
-  .gallery-thumb{width:65px;height:65px;min-width:65px;border:2px solid transparent;border-radius:10px;overflow:hidden;padding:0;background:#fff;cursor:pointer}
-.gallery-thumb img{width:100%;height:100%;object-fit:cover}
-.gallery-thumb.selected{border-color:var(--accent)}
-.admin-gallery{display:flex;flex-wrap:wrap;gap:12px}
-.admin-photo{width:105px;position:relative;border:2px solid var(--line);border-radius:12px;overflow:hidden;background:#fff;padding:5px}
-.admin-photo.main-photo{border:3px solid var(--accent)}
-.admin-photo img{width:100%;height:90px;object-fit:cover;border-radius:7px}
-.admin-photo button{width:100%;margin-top:5px;border:0;border-radius:7px;padding:5px;font-size:11px;font-weight:800;cursor:pointer;background:var(--sand)}
-.admin-photo .remove-photo{background:#FBE4E0;color:var(--red)}
-.order-product-info{display:flex;align-items:center;gap:10px}
-.order-product-thumb{width:65px;height:65px;object-fit:cover;border-radius:10px;border:1px solid var(--line);background:var(--sand);flex:none}
-@media(max-width:560px){.gallery-main{height:220px}}
-
 </style>
 </head>
 <body>
@@ -287,7 +269,7 @@ body.adm{background:#EFEAE0}
     <form id="login-form">
       <h1>highcopies<i>.</i></h1>
       <p class="muted" style="margin:0">Espace administrateur. Entrez votre email et votre mot de passe.</p>
-      <label>Email<input name="email" type="email" autocomplete="username" value="dennounenoureddine7@gmail.com" required></label>
+      <label>Email<input name="email" type="email" autocomplete="username" required></label>
       <label>Mot de passe<input name="password" type="password" autocomplete="current-password" required></label>
       <div class="msg err" id="login-err" hidden></div>
       <button class="btn accent block" type="submit">Se connecter</button>
@@ -367,13 +349,8 @@ body.adm{background:#EFEAE0}
         <label>Stock (facultatif)<input name="stock" type="number" min="0" step="1" placeholder="vide = illimité"></label>
         <label>Tailles (séparées par une virgule)<input name="sizes" placeholder="S, M, L, XL"></label>
         <label class="full">Description<textarea name="description" rows="3" maxlength="600"></textarea></label>
-        <label class="full">Photos du produit (jusqu’à 12 images)
-          <input id="p-file" type="file" accept="image/png,image/jpeg,image/webp" multiple>
-        </label>
-        <div class="full">
-          <p class="muted">La première photo est la photo principale visible dans la boutique. Utilisez « Principale » pour changer l’ordre.</p>
-          <div class="admin-gallery" id="p-prev"></div>
-        </div>
+        <label class="full">Photo (PNG, JPG ou WEBP)<input id="p-file" type="file" accept="image/png,image/jpeg,image/webp"></label>
+        <div class="full prev" id="p-prev" hidden></div>
         <label class="full check"><input name="available" type="checkbox" checked> Disponible à la vente</label>
       </div>
       <datalist id="p-cats"></datalist>
@@ -382,5 +359,410 @@ body.adm{background:#EFEAE0}
     </form>
   </dialog>
 </div>
-
 <script>
+/* ====== CONFIGURATION FIREBASE du projet laasfour-5b517 ====== */
+window.FIREBASE_CONFIG = {
+  apiKey: "AIzaSyBjzdQkHRp2VePwpVL2LNHiOscbG07gBeU",
+  authDomain: "laasfour-5b517.firebaseapp.com",
+  projectId: "laasfour-5b517",
+  storageBucket: "laasfour-5b517.firebasestorage.app",
+  messagingSenderId: "406353919598",
+  appId: "1:406353919598:web:4eaa2b50d45629f195307f"
+};
+/* ======================================================================== */
+
+/* Affiche la boutique, ou l'administration si l'adresse finit par #admin */
+(function () {
+  function view() {
+    var admin = location.hash === '#admin';
+    document.getElementById('shop-view').hidden = admin;
+    document.getElementById('admin-view').hidden = !admin;
+    document.body.classList.toggle('adm', admin);
+    if (admin) { document.title = 'Administration | Highcopies'; window.scrollTo(0, 0); }
+    else if (document.title.indexOf('Administration') === 0) document.title = 'Highcopies | Mode et vêtements';
+  }
+  window.addEventListener('hashchange', view);
+  view();
+})();
+</script>
+
+<!-- ============ JavaScript : boutique ============ -->
+<script type="module">
+import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getFirestore, collection, doc, getDoc, getDocs, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const cfg = window.FIREBASE_CONFIG;
+const $ = id => document.getElementById(id);
+const fmt = n => new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 2 }).format(n) + ' DH';
+const DEFAULTS = { storeName: 'highcopies', announcement: 'Nouvelle collection disponible', heroTitle: 'La mode qui se remarque.',
+  heroText: 'Des pièces choisies avec soin. Commandez en 30 secondes, nous vous appelons pour confirmer.', cta: 'Découvrir la collection',
+  band1: 'Commande en 30 secondes', band2: 'Confirmation par téléphone', band3: 'Livraison à votre adresse', phone: '', footer: 'Tous droits réservés.', accent: '#E4572E' };
+let db, products = [], settings = { ...DEFAULTS }, current = null, cat = 'Tous', selSize = '', type = '';
+
+function h(tag, attrs, ...kids) {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (k === 'class') el.className = v; else if (k.startsWith('on')) el.addEventListener(k.slice(2), v); else el.setAttribute(k, v);
+  }
+  kids.flat().filter(c => c !== null && c !== undefined && c !== false).forEach(c => el.append(c));
+  return el;
+}
+const isOut = p => p.available === false || (typeof p.stock === 'number' && p.stock <= 0);
+const maxQty = p => typeof p.stock === 'number' ? Math.max(1, Math.min(20, p.stock)) : 20;
+function pic(p, cls) {
+  const box = h('div', { class: 'pic' + (cls ? ' ' + cls : '') });
+  if (p.image) box.append(h('img', { src: p.image, alt: p.name, loading: 'lazy' }));
+  else { let s = 0; for (const c of p.name) s += c.charCodeAt(0); box.append(h('div', { class: 'ph c' + (s % 4) }, p.name.trim()[0] || 'h')); }
+  return box;
+}
+function applySettings() {
+  const s = settings;
+  $('brand').replaceChildren(s.storeName, h('i', {}, '.')); $('foot-brand').replaceChildren(s.storeName, h('i', {}, '.'));
+  $('ann').textContent = s.announcement; $('ann').hidden = !s.announcement;
+  $('hero-title').textContent = s.heroTitle; $('hero-text').textContent = s.heroText; $('hero-cta').textContent = s.cta;
+  $('perk1').textContent = s.band1; $('perk2').textContent = s.band2; $('perk3').textContent = s.band3;
+  $('foot-text').textContent = s.storeName + '. ' + s.footer;
+  const digits = String(s.phone || '').replace(/\D/g, '');
+  $('wa-btn').hidden = !digits; if (digits) $('wa-btn').href = 'https://wa.me/' + digits;
+  if (/^#[0-9a-fA-F]{6}$/.test(s.accent)) {
+    const n = parseInt(s.accent.slice(1), 16), lum = (0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255;
+    document.documentElement.style.setProperty('--accent', s.accent);
+    document.documentElement.style.setProperty('--accent-ink', lum > 0.62 ? '#17130F' : '#FFFFFF');
+  }
+  if (!location.hash || location.hash === '#boutique') document.title = s.storeName + ' | Mode et vêtements';
+}
+function collage() {
+  const list = products.filter(p => !isOut(p)).sort((a, b) => (b.image ? 1 : 0) - (a.image ? 1 : 0)).slice(0, 3);
+  const deco = [{ name: 'high', price: 0 }, { name: 'copies', price: 0 }, { name: 'style', price: 0 }];
+  $('collage').replaceChildren(...[0, 1, 2].map(i => {
+    const p = list[i];
+    if (!p) return h('div', { class: 'tile' }, pic(deco[i]));
+    return h('button', { class: 'tile', type: 'button', onclick: () => openOrder(p), 'aria-label': 'Voir ' + p.name },
+      pic(p), h('div', { class: 'cap' }, h('span', {}, p.name), h('span', {}, fmt(p.price))));
+  }));
+}
+function render() {
+  const names = { vetements: 'Vêtements', espadrilles: 'Espadrilles' };
+  const cnt = t => { const n = products.filter(p => p.type === t).length; return n + (n > 1 ? ' articles' : ' article'); };
+  $('cnt-v').textContent = cnt('vetements'); $('cnt-e').textContent = cnt('espadrilles');
+  document.querySelectorAll('.split button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.type === type)));
+  $('shop-title').textContent = type ? names[type] : 'La boutique';
+  const pool = products.filter(p => !type || p.type === type);
+  if (cat !== 'Tous' && !pool.some(p => p.category === cat)) cat = 'Tous';
+  const cats = ['Tous', ...new Set(pool.map(p => p.category))];
+  $('cats').replaceChildren(...cats.map(c => h('button', { class: 'chip', type: 'button', 'aria-pressed': String(c === cat), onclick: () => { cat = c; render(); } }, c)));
+  const q = $('search').value.trim().toLowerCase(), sort = $('sort').value;
+  let list = pool.filter(p => (cat === 'Tous' || p.category === cat) && (!q || (p.name + ' ' + p.category + ' ' + (p.description || '')).toLowerCase().includes(q)));
+  if (sort === 'asc') list.sort((a, b) => a.price - b.price); else if (sort === 'desc') list.sort((a, b) => b.price - a.price);
+  else list.sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
+  $('count').textContent = list.length + (list.length > 1 ? ' articles' : ' article');
+  if (!list.length) { $('grid').replaceChildren(h('p', { class: 'empty' }, 'Aucun article trouvé.')); return; }
+  $('grid').replaceChildren(...list.map(p => {
+    const out = isOut(p), box = pic(p), badges = h('div', { class: 'badges' });
+    if (out) badges.append(h('span', { class: 'badge out' }, 'Épuisé'));
+    else {
+      if (p.oldPrice > p.price) badges.append(h('span', { class: 'badge sale' }, '-' + Math.round((1 - p.price / p.oldPrice) * 100) + '%'));
+      if (typeof p.stock === 'number' && p.stock <= 5) badges.append(h('span', { class: 'badge' }, 'Plus que ' + p.stock));
+    }
+    box.append(badges);
+    if (!out) box.addEventListener('click', () => openOrder(p));
+    const btn = h('button', { class: 'btn small block', type: 'button', onclick: () => openOrder(p) }, out ? 'Indisponible' : 'Commander');
+    btn.disabled = out;
+    return h('article', { class: 'card' }, box, h('div', { class: 'body' },
+      h('span', { class: 'cat' }, p.category), h('h3', {}, p.name),
+      h('div', { class: 'prices' }, h('span', { class: 'price' }, fmt(p.price)), p.oldPrice > p.price ? h('span', { class: 'old' }, fmt(p.oldPrice)) : null),
+      btn));
+  }));
+}
+function updateTotal() {
+  const q = Math.max(1, Math.floor(Number($('qty').value)) || 1);
+  $('od-total').textContent = current ? fmt(current.price * q) : '';
+}
+function setQty(n) { const m = current ? maxQty(current) : 20; $('qty').value = Math.min(m, Math.max(1, Math.floor(n) || 1)); updateTotal(); }
+function openOrder(p) {
+  if (isOut(p)) return;
+  current = p; selSize = '';
+  $('oform').reset(); $('oform').hidden = false; $('od-done').hidden = true; $('o-err').hidden = true; $('od').style.removeProperty('grid-template-columns');
+  $('od-pic').replaceChildren(pic(p));
+  $('od-cat').textContent = p.category; $('od-name').textContent = p.name; $('od-price').textContent = fmt(p.price);
+  $('od-old').hidden = !(p.oldPrice > p.price); $('od-old').textContent = p.oldPrice > p.price ? fmt(p.oldPrice) : '';
+  $('od-desc').textContent = p.description || ''; $('od-desc').hidden = !p.description;
+  $('od-size-wrap').hidden = !p.sizes.length;
+  $('od-sizes').replaceChildren(...p.sizes.map(s => h('button', { class: 'size', type: 'button', 'aria-pressed': 'false', onclick: e => {
+    selSize = s; $('od-sizes').querySelectorAll('.size').forEach(b => b.setAttribute('aria-pressed', String(b === e.currentTarget)));
+  } }, s)));
+  $('qty').max = maxQty(p); setQty(1); $('odlg').showModal();
+}
+async function load() {
+  try {
+    if (cfg.apiKey === 'COLLEZ_ICI') throw new Error('config');
+    db = getFirestore(getApps().length ? getApp() : initializeApp(cfg));
+    try { const s = await getDoc(doc(db, 'settings', 'site')); if (s.exists()) settings = { ...DEFAULTS, ...s.data() }; } catch {}
+    applySettings();
+    const snap = await getDocs(collection(db, 'products'));
+    products = snap.docs.map(d => ({ id: d.id, sizes: [], category: 'Divers', type: 'vetements', ...d.data() }));
+  } catch (e) {
+    applySettings();
+    const m = e.message === 'config' ? 'Le site n’est pas encore configuré (Firebase).' : 'Impossible de charger les produits. Réessayez.';
+    $('grid').replaceChildren(h('p', { class: 'empty' }, m)); collage(); return;
+  }
+  collage(); render();
+}
+document.querySelectorAll('.split button').forEach(b => b.addEventListener('click', () => {
+  type = type === b.dataset.type ? '' : b.dataset.type; cat = 'Tous'; render(); $('boutique').scrollIntoView({ behavior: 'smooth' });
+}));
+$('search').addEventListener('input', render);
+$('search').addEventListener('change', () => $('boutique').scrollIntoView({ behavior: 'smooth' }));
+$('sort').addEventListener('change', render);
+$('qminus').addEventListener('click', () => setQty(Number($('qty').value) - 1));
+$('qplus').addEventListener('click', () => setQty(Number($('qty').value) + 1));
+$('qty').addEventListener('input', updateTotal);
+$('qty').addEventListener('change', () => setQty(Number($('qty').value)));
+$('oclose').addEventListener('click', () => $('odlg').close());
+$('o-done-close').addEventListener('click', () => $('odlg').close());
+$('oform').addEventListener('submit', async e => {
+  e.preventDefault();
+  const err = $('o-err'); err.hidden = true;
+  const name = $('f-name').value.trim(), phone = $('f-phone').value.trim(), address = $('f-address').value.trim();
+  const qty = Math.floor(Number($('qty').value));
+  if (current.sizes.length && !selSize) { err.textContent = 'Choisissez une taille.'; err.hidden = false; return; }
+  if (name.length < 2 || address.length < 5 || !/^[+0-9 ()\-]{8,20}$/.test(phone) || !(qty >= 1 && qty <= maxQty(current))) {
+    err.textContent = 'Vérifiez votre nom, un numéro de téléphone valide, votre adresse et la quantité.'; err.hidden = false; return;
+  }
+  $('o-submit').disabled = true;
+  try {
+    const ref = await addDoc(collection(db, 'orders'), {
+      name, phone, address, productId: current.id, productName: current.name, size: current.sizes.length ? selSize : '',
+      qty, unitPrice: Number(current.price), status: 'nouvelle', createdAt: serverTimestamp()
+    });
+    $('o-ref').textContent = 'HC-' + ref.id.slice(0, 5).toUpperCase();
+    $('oform').hidden = true; $('od-pic').replaceChildren(); $('od').style.gridTemplateColumns = '1fr'; $('od-done').hidden = false;
+  } catch { err.textContent = 'La commande n’a pas pu être envoyée. Réessayez dans un instant.'; err.hidden = false; }
+  $('o-submit').disabled = false;
+});
+$('year').textContent = new Date().getFullYear();
+applySettings(); collage();
+load();
+</script>
+<!-- ============ JavaScript : administration ============ -->
+<script type="module">
+import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged, EmailAuthProvider, reauthenticateWithCredential, updatePassword } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getFirestore, collection, doc, getDoc, setDoc, addDoc, updateDoc, deleteDoc, onSnapshot, query, orderBy, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const cfg = window.FIREBASE_CONFIG;
+const $ = id => document.getElementById(id);
+const fmt = n => new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 2 }).format(n) + ' DH';
+const STATUSES = ['nouvelle', 'confirmée', 'expédiée', 'livrée', 'annulée'];
+const SITE_FIELDS = ['storeName', 'announcement', 'heroTitle', 'heroText', 'cta', 'accent', 'band1', 'band2', 'band3', 'phone', 'footer'];
+const SITE_DEFAULTS = { storeName: 'highcopies', announcement: 'Nouvelle collection disponible', heroTitle: 'La mode qui se remarque.',
+  heroText: 'Des pièces choisies avec soin. Commandez en 30 secondes, nous vous appelons pour confirmer.', cta: 'Découvrir la collection',
+  band1: 'Commande en 30 secondes', band2: 'Confirmation par téléphone', band3: 'Livraison à votre adresse', phone: '', footer: 'Tous droits réservés.', accent: '#E4572E' };
+let auth, db, orders = [], products = [], editing = null, image = '', unsubs = [], idleTimer = null, view = 'dash';
+
+function h(tag, attrs, ...kids) {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (k === 'class') el.className = v; else if (k.startsWith('on')) el.addEventListener(k.slice(2), v); else el.setAttribute(k, v);
+  }
+  kids.flat().filter(c => c !== null && c !== undefined && c !== false).forEach(c => el.append(c));
+  return el;
+}
+function toast(t) { const el = h('div', { class: 'toast', role: 'status' }, t); document.body.append(el); setTimeout(() => el.remove(), 2800); }
+function note(el, text, ok) { el.textContent = text; el.className = el.className.replace(/\b(ok|err)\b/g, '').trim() + ' ' + (ok ? 'ok' : 'err'); el.hidden = false; }
+
+if (cfg.apiKey === 'COLLEZ_ICI') {
+  $('login-err').textContent = 'Firebase n’est pas encore configuré : collez votre configuration dans ce fichier.'; $('login-err').hidden = false;
+} else {
+  const app = getApps().length ? getApp() : initializeApp(cfg);
+  auth = getAuth(app); db = getFirestore(app);
+  onAuthStateChanged(auth, user => user ? startApp(user) : stopApp());
+}
+
+/* ----- Connexion et sécurité ----- */
+$('login-form').addEventListener('submit', async e => {
+  e.preventDefault();
+  const f = new FormData(e.target), err = $('login-err'); err.hidden = true;
+  if (!auth) return;
+  try { await signInWithEmailAndPassword(auth, f.get('email').trim(), f.get('password')); e.target.reset(); }
+  catch (x) {
+    const MSG = {
+      'auth/invalid-credential': 'Email ou mot de passe incorrect, ou ce compte n’existe pas dans Firebase Authentication.',
+      'auth/wrong-password': 'Mot de passe incorrect.', 'auth/user-not-found': 'Ce compte n’existe pas dans Firebase Authentication.',
+      'auth/invalid-email': 'Format de l’adresse e-mail invalide.',
+      'auth/too-many-requests': 'Trop de tentatives. Réessayez plus tard.',
+      'auth/operation-not-allowed': 'Activez la connexion par e-mail et mot de passe dans Firebase > Authentication > Méthode de connexion.',
+      'auth/unauthorized-domain': 'Ajoutez le domaine de votre site dans Firebase > Authentication > Paramètres > Domaines autorisés.',
+      'auth/network-request-failed': 'Problème de connexion Internet. Réessayez.',
+      'auth/invalid-api-key': 'Clé Firebase invalide dans la configuration du fichier.', 'auth/api-key-not-valid.-please-pass-a-valid-api-key.': 'Clé Firebase invalide dans la configuration du fichier.'
+    };
+    err.textContent = (MSG[x.code] || 'Connexion impossible.') + ' [' + (x.code || 'erreur') + ']'; err.hidden = false;
+  }
+});
+$('logout').addEventListener('click', () => signOut(auth));
+const IDLE_MS = 20 * 60 * 1000;
+function resetIdle() { clearTimeout(idleTimer); idleTimer = setTimeout(() => { toast('Déconnecté pour inactivité'); signOut(auth); }, IDLE_MS); }
+['click', 'keydown', 'touchstart', 'scroll'].forEach(ev => window.addEventListener(ev, () => { if (idleTimer) resetIdle(); }, { passive: true }));
+function stopApp() { unsubs.forEach(u => u()); unsubs = []; clearTimeout(idleTimer); idleTimer = null; orders = []; products = []; $('app').hidden = true; $('login').hidden = false; }
+async function startApp(user) {
+  $('login').hidden = true; $('app').hidden = false; $('a-user').textContent = user.email; resetIdle(); go('dash');
+  const denied = error => {
+    console.error('Erreur Firestore dans l’administration :', error);
+    if (error && error.code === 'permission-denied') {
+      toast('Connexion réussie, mais accès refusé par les règles Firestore. Vérifiez l’e-mail administrateur.');
+    } else {
+      toast('Erreur de chargement des données. Consultez la console du navigateur.');
+    }
+  };
+  unsubs.push(onSnapshot(query(collection(db, 'orders'), orderBy('createdAt', 'desc')),
+    s => { orders = s.docs.map(d => ({ id: d.id, ...d.data() })); renderAll(); }, denied));
+  unsubs.push(onSnapshot(collection(db, 'products'),
+    s => { products = s.docs.map(d => ({ id: d.id, sizes: [], type: 'vetements', ...d.data() })).sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0)); renderAll(); }, denied));
+  try { const s = await getDoc(doc(db, 'settings', 'site')); fillSite({ ...SITE_DEFAULTS, ...(s.exists() ? s.data() : {}) }); } catch { fillSite(SITE_DEFAULTS); }
+}
+function go(v) {
+  view = v;
+  for (const id of ['dash', 'orders', 'products', 'site', 'sec']) $('v-' + id).hidden = id !== v;
+  document.querySelectorAll('.navbtn[data-v]').forEach(b => { if (b.dataset.v === v) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+}
+document.querySelectorAll('.navbtn[data-v]').forEach(b => b.addEventListener('click', () => go(b.dataset.v)));
+
+/* ----- Commandes ----- */
+const total = o => (Number(o.unitPrice) || 0) * (Number(o.qty) || 0);
+const ref = o => 'HC-' + o.id.slice(0, 5).toUpperCase();
+function orderCard(o, withDelete) {
+  const sel = h('select', { 'aria-label': 'Statut ' + ref(o) }, STATUSES.map(s => { const op = h('option', { value: s }, s); if (s === o.status) op.selected = true; return op; }));
+  sel.addEventListener('change', async () => {
+    try { await updateDoc(doc(db, 'orders', o.id), { status: sel.value }); toast('Statut mis à jour'); }
+    catch { toast('Erreur : modification impossible'); sel.value = o.status; }
+  });
+  const when = o.createdAt?.toDate ? o.createdAt.toDate().toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' }) : '';
+  return h('article', { class: 'ocard s-' + o.status },
+    h('header', {}, h('div', {}, h('strong', {}, ref(o)), h('div', { class: 'muted' }, when)), sel),
+    h('div', { class: 'cols' },
+      h('div', {}, h('div', { class: 'lbl' }, 'Client'), h('strong', {}, o.name), h('div', {}, h('a', { href: 'tel:' + String(o.phone).replace(/[^+\d]/g, '') }, o.phone)), h('div', { class: 'muted' }, o.address)),
+      h('div', {}, h('div', { class: 'lbl' }, 'Commande'), h('strong', {}, o.productName), h('div', { class: 'muted' }, (o.size ? 'Taille ' + o.size + ' · ' : '') + 'Qté ' + o.qty), h('div', { class: 'big' }, fmt(total(o))))),
+    withDelete ? h('footer', {}, h('button', { class: 'btn danger small', type: 'button', onclick: async () => {
+      if (!confirm('Supprimer la commande ' + ref(o) + ' ?')) return;
+      try { await deleteDoc(doc(db, 'orders', o.id)); toast('Commande supprimée'); } catch { toast('Erreur : suppression impossible'); }
+    } }, 'Supprimer')) : null);
+}
+function renderAll() { renderDash(); renderOrders(); renderProducts(); }
+function renderDash() {
+  const live = orders.filter(o => o.status !== 'annulée'), nn = orders.filter(o => o.status === 'nouvelle').length;
+  $('n-new').textContent = nn; $('n-new').hidden = !nn;
+  $('st-grid').replaceChildren(...[['Nouvelles commandes', nn, 'hot'], ['En cours', orders.filter(o => o.status === 'confirmée' || o.status === 'expédiée').length, ''],
+    ['Livrées', orders.filter(o => o.status === 'livrée').length, ''], ['Chiffre d’affaires', fmt(live.reduce((s, o) => s + total(o), 0)), ''],
+    ['Produits en ligne', products.filter(p => p.available !== false).length, '']].map(([l, v, c]) => h('div', { class: 'stat ' + c }, h('b', {}, String(v)), l)));
+  $('recent').replaceChildren(...(orders.length ? orders.slice(0, 4).map(o => orderCard(o, false)) : [h('p', { class: 'muted' }, 'Aucune commande pour le moment.')]));
+}
+function renderOrders() {
+  const f = $('a-filter').value, q = $('a-q').value.trim().toLowerCase();
+  const list = orders.filter(o => (!f || o.status === f) && (!q || [o.name, o.phone, ref(o), o.address, o.productName].join(' ').toLowerCase().includes(q)));
+  $('ord-list').replaceChildren(...(list.length ? list.map(o => orderCard(o, true)) : [h('p', { class: 'muted' }, 'Aucune commande.')]));
+}
+$('a-filter').replaceChildren(h('option', { value: '' }, 'Tous les statuts'), ...STATUSES.map(s => h('option', { value: s }, s)));
+$('a-filter').addEventListener('change', renderOrders);
+$('a-q').addEventListener('input', renderOrders);
+  /* ----- Produits ----- */
+function renderProducts() {
+  $('p-cats').replaceChildren(...[...new Set(products.map(p => p.category).filter(Boolean))].map(c => h('option', { value: c })));
+  if (!products.length) { $('prod-list').replaceChildren(h('p', { class: 'muted' }, 'Aucun produit. Cliquez sur « Ajouter un produit ».')); return; }
+  $('prod-list').replaceChildren(...products.map(p => {
+    const out = p.available === false || (typeof p.stock === 'number' && p.stock <= 0);
+    return h('article', { class: 'pcard' },
+      (() => { const b = h('div', { class: 'pic' }); b.append(p.image ? h('img', { src: p.image, alt: '' }) : h('div', { class: 'ph c' + (p.name.length % 4) }, p.name.trim()[0] || 'h')); return b; })(),
+      h('div', { class: 'body' }, h('span', { class: 'muted' }, (p.type === 'espadrilles' ? 'Espadrilles' : 'Vêtements') + ' · ' + p.category), h('strong', {}, p.name),
+        h('div', {}, fmt(p.price), p.oldPrice > p.price ? h('span', { class: 'old' }, ' ' + fmt(p.oldPrice)) : null),
+        h('div', { class: 'muted' }, (p.sizes.length ? p.sizes.join(', ') + ' · ' : '') + (typeof p.stock === 'number' ? 'Stock : ' + p.stock : 'Stock illimité')),
+        h('span', { class: 'pill' + (out ? ' off' : '') }, out ? 'Épuisé' : 'Disponible')),
+      h('div', { class: 'acts' },
+        h('button', { class: 'btn ghost small', type: 'button', onclick: () => openForm(p) }, 'Modifier'),
+        h('button', { class: 'btn ghost small', type: 'button', onclick: async () => {
+          try { await updateDoc(doc(db, 'products', p.id), { available: p.available === false }); toast('Disponibilité modifiée'); } catch { toast('Erreur : modification impossible'); }
+        } }, p.available === false ? 'Remettre en vente' : 'Marquer épuisé'),
+        h('button', { class: 'btn danger small', type: 'button', onclick: async () => {
+          if (!confirm('Supprimer « ' + p.name + ' » ? Les commandes déjà passées sont conservées.')) return;
+          try { await deleteDoc(doc(db, 'products', p.id)); toast('Produit supprimé'); } catch { toast('Erreur : suppression impossible'); }
+        } }, 'Supprimer')));
+  }));
+}
+function preview() {
+  const box = $('p-prev'); box.hidden = !image;
+  if (image) box.replaceChildren(h('div', { class: 'pic' }, h('img', { src: image, alt: 'Aperçu' })),
+    h('button', { class: 'btn ghost small', type: 'button', onclick: () => { image = ''; preview(); } }, 'Retirer la photo'));
+}
+function openForm(p) {
+  editing = p || null; const f = $('pform'); f.reset();
+  $('ptitle').textContent = p ? 'Modifier le produit' : 'Nouveau produit'; $('p-err').hidden = true;
+  if (p) {
+    const e = f.elements;
+    e.pname.value = p.name; e.price.value = p.price; e.oldprice.value = p.oldPrice ?? ''; e.category.value = p.category;
+    e.stock.value = typeof p.stock === 'number' ? p.stock : ''; e.sizes.value = p.sizes.join(', ');
+    e.description.value = p.description || ''; e.available.checked = p.available !== false; e.type.value = p.type || 'vetements';
+  }
+  image = p ? (p.image || '') : ''; preview(); $('pdlg').showModal();
+}
+$('a-add').addEventListener('click', () => openForm(null));
+$('pclose').addEventListener('click', () => $('pdlg').close());
+function shrink(file) {
+  return new Promise((res, rej) => {
+    const img = new Image(), url = URL.createObjectURL(file);
+    img.onload = () => {
+      const k = Math.min(1, 800 / Math.max(img.width, img.height)), c = document.createElement('canvas');
+      c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
+      const out = c.toDataURL('image/jpeg', 0.8);
+      out.length > 900000 ? rej(new Error('Photo trop lourde, choisissez-en une plus petite.')) : res(out);
+    };
+    img.onerror = () => rej(new Error('Image illisible')); img.src = url;
+  });
+}
+$('p-file').addEventListener('change', async e => {
+  const file = e.target.files[0]; if (!file) return;
+  $('p-err').hidden = true;
+  try { image = await shrink(file); preview(); } catch (x) { note($('p-err'), x.message, false); }
+  e.target.value = '';
+});
+$('pform').addEventListener('submit', async e => {
+  e.preventDefault(); const f = e.target.elements, err = $('p-err'); err.hidden = true;
+  const price = Number(f.price.value), old = f.oldprice.value === '' ? null : Number(f.oldprice.value), stock = f.stock.value === '' ? null : Math.floor(Number(f.stock.value));
+  if (!f.pname.value.trim() || !(price >= 0) || (old !== null && !(old >= 0)) || (stock !== null && !(stock >= 0))) { note(err, 'Vérifiez le nom, le prix et le stock.', false); return; }
+  const data = { name: f.pname.value.trim(), price, oldPrice: old, category: f.category.value.trim() || 'Divers', type: f.type.value, stock,
+    sizes: f.sizes.value.split(',').map(s => s.trim()).filter(Boolean), description: f.description.value.trim(), image, available: f.available.checked };
+  $('p-save').disabled = true;
+  try {
+    if (editing) await updateDoc(doc(db, 'products', editing.id), data);
+    else await addDoc(collection(db, 'products'), { ...data, createdAt: serverTimestamp() });
+    $('pdlg').close(); toast('Produit enregistré');
+  } catch { note(err, 'Enregistrement impossible (photo trop lourde ou accès refusé).', false); }
+  $('p-save').disabled = false;
+});
+
+/* ----- Réglages du site ----- */
+function fillSite(s) { const f = $('siteform').elements; SITE_FIELDS.forEach(k => { f[k].value = s[k] ?? ''; }); }
+$('siteform').addEventListener('submit', async e => {
+  e.preventDefault(); const f = e.target.elements, data = {};
+  SITE_FIELDS.forEach(k => { data[k] = f[k].value.trim(); });
+  if (!data.storeName) { note($('site-msg'), 'Le nom de la boutique est obligatoire.', false); return; }
+  $('site-save').disabled = true;
+  try { await setDoc(doc(db, 'settings', 'site'), data, { merge: true }); note($('site-msg'), 'Réglages enregistrés. Ils sont visibles sur le site tout de suite.', true); }
+  catch { note($('site-msg'), 'Enregistrement impossible. Vérifiez les règles Firebase.', false); }
+  $('site-save').disabled = false;
+});
+
+/* ----- Mot de passe ----- */
+$('passform').addEventListener('submit', async e => {
+  e.preventDefault(); const f = e.target.elements, msg = $('pass-msg');
+  if (f.next.value.length < 10) { note(msg, 'Le nouveau mot de passe doit contenir au moins 10 caractères.', false); return; }
+  if (f.next.value !== f.again.value) { note(msg, 'Les deux mots de passe ne sont pas identiques.', false); return; }
+  try {
+    const user = auth.currentUser;
+    await reauthenticateWithCredential(user, EmailAuthProvider.credential(user.email, f.cur.value));
+    await updatePassword(user, f.next.value);
+    e.target.reset(); note(msg, 'Mot de passe modifié.', true);
+  } catch (x) { note(msg, x.code === 'auth/weak-password' ? 'Mot de passe trop faible.' : 'Mot de passe actuel incorrect.', false); }
+});
+</script>
+</body>
+</html>
