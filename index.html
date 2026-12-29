@@ -174,20 +174,7 @@ body.adm{background:#EFEAE0}
 .toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:.7rem 1.3rem;border-radius:999px;font-weight:800;z-index:60}
 @media(max-width:860px){.admin{grid-template-columns:1fr}.side{position:static;height:auto;flex-direction:row;flex-wrap:wrap;align-items:center;padding:12px}.side .brand{margin:0 10px 0 4px}.side .who{display:none}.navbtn{padding:.5rem .8rem}.form-grid{grid-template-columns:1fr}.ocard .cols{grid-template-columns:1fr}}
 </style>
-</head>
-<body>
-
-<!-- =================== SITE CLIENT =================== -->
-<div id="shop-view">
-  <div class="announce" id="ann"></div>
-  <header class="site-head">
-    <div class="nav">
-      <a class="brand" href="./" id="brand"></a>
-      <label class="search" aria-label="Rechercher un produit"><input id="search" type="search" placeholder="Rechercher un article…"></label>
-      <a class="nav-link" href="#boutique">Boutique</a>
-      <a class="nav-link" href="#contact">Contact</a>
-    </div>
-    <!-- Meta Pixel -->
+<!-- Meta Pixel -->
 <script>
 !function(f,b,e,v,n,t,s)
 {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
@@ -201,6 +188,19 @@ fbq('init', '1851066402614738');
 fbq('track', 'PageView');
 </script>
 <!-- End Meta Pixel -->
+</head>
+<body>
+
+<!-- =================== SITE CLIENT =================== -->
+<div id="shop-view">
+  <div class="announce" id="ann"></div>
+  <header class="site-head">
+    <div class="nav">
+      <a class="brand" href="./" id="brand"></a>
+      <label class="search" aria-label="Rechercher un produit"><input id="search" type="search" placeholder="Rechercher un article…"></label>
+      <a class="nav-link" href="#boutique">Boutique</a>
+      <a class="nav-link" href="#contact">Contact</a>
+    </div>
   </header>
 
   <nav class="split" aria-label="Choisir un rayon">
@@ -549,6 +549,7 @@ $('oform').addEventListener('submit', async e => {
       name, phone, address, productId: current.id, productName: current.name, size: current.sizes.length ? selSize : '',
       qty, unitPrice: Number(current.price), status: 'nouvelle', createdAt: serverTimestamp()
     });
+    if (window.fbq) fbq('track', 'Purchase', { value: Number(current.price) * qty, currency: 'MAD', content_ids: [current.id], content_name: current.name, content_type: 'product', num_items: qty }, { eventID: ref.id });
     $('o-ref').textContent = 'HC-' + ref.id.slice(0, 5).toUpperCase();
     $('oform').hidden = true; $('od-pic').replaceChildren(); $('od').style.gridTemplateColumns = '1fr'; $('od-done').hidden = false;
   } catch { err.textContent = 'La commande n’a pas pu être envoyée. Réessayez dans un instant.'; err.hidden = false; }
