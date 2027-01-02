@@ -195,6 +195,20 @@ body.adm{background:#EFEAE0}
 .tile .cap{color:var(--ink)}
 @media(max-width:820px){.nav{column-gap:14px;row-gap:8px}.nav .nav-link{margin-left:0}.nav .search+.nav-link{margin-left:auto}}
 @media(max-width:560px){.brand{font-size:1.02rem}.nav-link{font-size:.9rem}.tile .cap span:first-child{display:none}.tile .cap{justify-content:center}}
+
+/* couleurs chaudes et photos */
+:root{--ink:#3B1C14;--paper:#FFF5EA;--line:#F0DCC6;--muted:#86634F;--accent:#E0702F;--accent-ink:#FFFFFF;--sand:#F8E5CF;--green:#9B3524}
+body.adm{background:#FBEBDA}
+.site-head{background:rgba(255,245,234,.95)}
+.hero{background:linear-gradient(135deg,#7A2618,#C4512A 60%,#E58A35)}
+.hero p{color:#FFEBD9}
+.hero .btn.accent{background:#FFD9A0;border-color:#FFD9A0;color:#3B1C14}
+.tile .pic img,.rayons img{object-fit:cover}
+.rayons button{padding:0 0 14px;overflow:hidden;background:#fff}
+.rayons img{width:100%;height:170px}
+.illus{max-width:1360px;margin:-22px auto 26px;padding:0 var(--pad);text-align:right;font-size:.72rem}
+.side .brand{font-size:1.05rem;white-space:normal}
+@media(max-width:560px){.rayons img{height:120px}}
 </style>
 <!-- Meta Pixel -->
 <script>
@@ -237,11 +251,12 @@ fbq('track', 'PageView');
   </section>
 
   <nav class="rayons" id="rayons" aria-label="Rayons">
-    <button type="button" data-cat="Montres" aria-pressed="false"><span aria-hidden="true">⌚</span>Montres</button>
-    <button type="button" data-cat="Sacs" aria-pressed="false"><span aria-hidden="true">👜</span>Sacs</button>
-    <button type="button" data-cat="Bijoux" aria-pressed="false"><span aria-hidden="true">💍</span>Bijoux</button>
-    <button type="button" data-cat="Téléphone" aria-pressed="false"><span aria-hidden="true">📱</span>Téléphone</button>
+    <button type="button" data-cat="Montres" aria-pressed="false"><img src="https://images.pexels.com/photos/6157408/pexels-photo-6157408.jpeg?auto=compress&cs=tinysrgb&w=500" alt="" loading="lazy">Montres</button>
+    <button type="button" data-cat="Sacs" aria-pressed="false"><img src="https://images.pexels.com/photos/10919291/pexels-photo-10919291.jpeg?auto=compress&cs=tinysrgb&w=500" alt="" loading="lazy">Sacs</button>
+    <button type="button" data-cat="Bijoux" aria-pressed="false"><img src="https://images.pexels.com/photos/12753202/pexels-photo-12753202.jpeg?auto=compress&cs=tinysrgb&w=500" alt="" loading="lazy">Bijoux</button>
+    <button type="button" data-cat="Téléphone" aria-pressed="false"><img src="https://images.pexels.com/photos/374117/pexels-photo-374117.jpeg?auto=compress&cs=tinysrgb&w=500" alt="" loading="lazy">Téléphone</button>
   </nav>
+  <p class="muted illus">Photos d’illustration (Pexels).</p>
 
   <div class="perks">
     <div class="perk"><b>01</b><span id="perk1"></span></div>
@@ -264,6 +279,7 @@ fbq('track', 'PageView');
   <section class="contact" id="contact">
     <div class="contact-in">
       <div><h2 id="contact-title">Une question ?</h2><p id="contact-text">Écrivez-nous, nous répondons rapidement.</p></div>
+      <a class="btn accent" href="https://www.facebook.com/profile.php?id=61597996907493" target="_blank" rel="noopener">Notre page Facebook</a>
       <a class="btn accent" id="wa-btn" href="#" target="_blank" rel="noopener" hidden>Nous écrire sur WhatsApp</a>
     </div>
   </section>
@@ -271,6 +287,7 @@ fbq('track', 'PageView');
   <footer class="site-foot">
     <span class="brand" id="foot-brand"></span>
     <span class="muted">© <span id="year"></span> <span id="foot-text"></span></span>
+    <a href="https://www.facebook.com/profile.php?id=61597996907493" target="_blank" rel="noopener">Facebook</a>
     <a href="#admin">Espace administrateur</a>
   </footer>
 
@@ -436,7 +453,7 @@ const $ = id => document.getElementById(id);
 const fmt = n => new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 2 }).format(n) + ' DH';
 const DEFAULTS = { storeName: 'Accessoires primordiale', announcement: 'Nouvelle collection disponible', heroTitle: 'Le détail qui fait la différence.',
   heroText: 'Montres, sacs, bijoux et accessoires choisis avec soin. Commandez en 30 secondes, nous vous appelons pour confirmer.', cta: 'Découvrir la collection',
-  band1: 'Commande en 30 secondes', band2: 'Confirmation par téléphone', band3: 'Livraison à votre adresse', phone: '', footer: 'Tous droits réservés.', accent: '#B8893B' };
+  band1: 'Commande en 30 secondes', band2: 'Confirmation par téléphone', band3: 'Livraison à votre adresse', phone: '', footer: 'Tous droits réservés.', accent: '#E0702F' };
 let db, products = [], settings = { ...DEFAULTS }, current = null, cat = 'Tous', selSize = '', type = '';
 
 function h(tag, attrs, ...kids) {
@@ -471,12 +488,13 @@ function applySettings() {
   }
   if (!location.hash || location.hash === '#boutique') document.title = s.storeName + ' | Accessoires';
 }
+const ILLUS = ['https://images.pexels.com/photos/6157408/pexels-photo-6157408.jpeg?auto=compress&cs=tinysrgb&w=600', 'https://images.pexels.com/photos/10919291/pexels-photo-10919291.jpeg?auto=compress&cs=tinysrgb&w=500', 'https://images.pexels.com/photos/12753202/pexels-photo-12753202.jpeg?auto=compress&cs=tinysrgb&w=500'];
 function collage() {
   const list = products.filter(p => !isOut(p)).sort((a, b) => (b.image ? 1 : 0) - (a.image ? 1 : 0)).slice(0, 3);
   const deco = [{ name: 'accessoires', price: 0 }, { name: 'primordiale', price: 0 }, { name: 'style', price: 0 }];
   $('collage').replaceChildren(...[0, 1, 2].map(i => {
     const p = list[i];
-    if (!p) return h('div', { class: 'tile' }, pic(deco[i]));
+    if (!p) { const d = h('div', { class: 'pic' }); d.append(h('img', { src: ILLUS[i], alt: '' })); return h('div', { class: 'tile' }, d); }
     return h('button', { class: 'tile', type: 'button', onclick: () => openOrder(p), 'aria-label': 'Voir ' + p.name },
       pic(p), h('div', { class: 'cap' }, h('span', {}, p.name), h('span', {}, fmt(p.price))));
   }));
@@ -594,7 +612,7 @@ const STATUSES = ['nouvelle', 'confirmée', 'expédiée', 'livrée', 'annulée']
 const SITE_FIELDS = ['storeName', 'announcement', 'heroTitle', 'heroText', 'cta', 'accent', 'band1', 'band2', 'band3', 'phone', 'footer'];
 const SITE_DEFAULTS = { storeName: 'Accessoires primordiale', announcement: 'Nouvelle collection disponible', heroTitle: 'Le détail qui fait la différence.',
   heroText: 'Montres, sacs, bijoux et accessoires choisis avec soin. Commandez en 30 secondes, nous vous appelons pour confirmer.', cta: 'Découvrir la collection',
-  band1: 'Commande en 30 secondes', band2: 'Confirmation par téléphone', band3: 'Livraison à votre adresse', phone: '', footer: 'Tous droits réservés.', accent: '#B8893B' };
+  band1: 'Commande en 30 secondes', band2: 'Confirmation par téléphone', band3: 'Livraison à votre adresse', phone: '', footer: 'Tous droits réservés.', accent: '#E0702F' };
 let auth, db, orders = [], products = [], editing = null, image = '', unsubs = [], idleTimer = null, view = 'dash';
 
 function h(tag, attrs, ...kids) {
