@@ -209,6 +209,13 @@ body.adm{background:#FBEBDA}
 .illus{max-width:1360px;margin:-22px auto 26px;padding:0 var(--pad);text-align:right;font-size:.72rem}
 .side .brand{font-size:1.05rem;white-space:normal}
 @media(max-width:560px){.rayons img{height:120px}}
+
+/* page d'un seul produit (lien de publicité) */
+#solo{max-width:1060px;margin:20px auto 40px;padding:0 var(--pad)}
+#solo .od{background:#fff;border:1px solid var(--line);border-radius:22px;overflow:hidden}
+#solo .x,#solo #o-done-close{display:none}
+.solo-msg{text-align:center;padding:60px 20px}
+body.solo .hero,body.solo .rayons,body.solo .illus,body.solo .perks,body.solo .shop,body.solo .contact,body.solo .nav .search,body.solo .nav .nav-link{display:none!important}
 </style>
 <!-- Meta Pixel -->
 <script>
@@ -240,6 +247,8 @@ fbq('track', 'PageView');
   </header>
 
   
+
+  <section id="solo" hidden></section>
 
   <section class="hero">
     <div>
@@ -428,6 +437,9 @@ window.FIREBASE_CONFIG = {
 };
 /* ======================================================================== */
 
+/* Lien direct d'un produit (?produit=...) : on n'affiche que ce produit */
+if (new URLSearchParams(location.search).get('produit') && location.hash !== '#admin') document.body.classList.add('solo');
+
 /* Affiche la boutique, ou l'administration si l'adresse finit par #admin */
 (function () {
   function view() {
@@ -454,6 +466,7 @@ const fmt = n => new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 2 }).fo
 const DEFAULTS = { storeName: 'Accessoires primordiale', announcement: 'Nouvelle collection disponible', heroTitle: 'Le détail qui fait la différence.',
   heroText: 'Montres, sacs, bijoux et accessoires choisis avec soin. Commandez en 30 secondes, nous vous appelons pour confirmer.', cta: 'Découvrir la collection',
   band1: 'Commande en 30 secondes', band2: 'Confirmation par téléphone', band3: 'Livraison à votre adresse', phone: '', footer: 'Tous droits réservés.', accent: '#E0702F' };
+const soloId = new URLSearchParams(location.search).get('produit');
 let db, products = [], settings = { ...DEFAULTS }, current = null, cat = 'Tous', selSize = '', type = '';
 
 function h(tag, attrs, ...kids) {
@@ -545,7 +558,17 @@ function openOrder(p) {
   $('od-sizes').replaceChildren(...p.sizes.map(s => h('button', { class: 'size', type: 'button', 'aria-pressed': 'false', onclick: e => {
     selSize = s; $('od-sizes').querySelectorAll('.size').forEach(b => b.setAttribute('aria-pressed', String(b === e.currentTarget)));
   } }, s)));
-  $('qty').max = maxQty(p); setQty(1); $('odlg').showModal();
+  $('qty').max = maxQty(p); setQty(1); if (!soloId) $('odlg').showModal();
+}
+function showSolo() {
+  const box = $('solo'), p = products.find(x => x.id === soloId);
+  document.body.classList.add('solo'); box.hidden = false;
+  const msg = t => box.replaceChildren(h('div', { class: 'solo-msg' }, h('h2', {}, t), h('a', { class: 'btn accent', href: './' }, 'Voir la boutique')));
+  if (!p) return msg('Ce produit n’est plus disponible.');
+  if (isOut(p)) return msg(p.name + ' : épuisé pour le moment.');
+  box.replaceChildren($('od')); openOrder(p);
+  document.title = p.name + ' | ' + settings.storeName;
+  if (window.fbq) fbq('track', 'ViewContent', { value: Number(p.price), currency: 'MAD', content_ids: [p.id], content_name: p.name, content_type: 'product' });
 }
 async function load() {
   try {
@@ -558,8 +581,10 @@ async function load() {
   } catch (e) {
     applySettings();
     const m = e.message === 'config' ? 'Le site n’est pas encore configuré (Firebase).' : 'Impossible de charger les produits. Réessayez.';
+    if (soloId) { $('solo').hidden = false; $('solo').replaceChildren(h('p', { class: 'empty' }, m)); return; }
     $('grid').replaceChildren(h('p', { class: 'empty' }, m)); collage(); return;
   }
+  if (soloId) return showSolo();
   collage(); render();
 }
 document.querySelectorAll('.rayons button').forEach(b => b.addEventListener('click', () => {
@@ -732,6 +757,10 @@ function renderProducts() {
         h('div', { class: 'muted' }, (p.sizes.length ? p.sizes.join(', ') + ' · ' : '') + (typeof p.stock === 'number' ? 'Stock : ' + p.stock : 'Stock illimité')),
         h('span', { class: 'pill' + (out ? ' off' : '') }, out ? 'Épuisé' : 'Disponible')),
       h('div', { class: 'acts' },
+        h('button', { class: 'btn accent small', type: 'button', onclick: async () => {
+          const url = location.origin + location.pathname + '?produit=' + encodeURIComponent(p.id);
+          try { await navigator.clipboard.writeText(url); toast('Lien copié'); } catch { prompt('Copiez ce lien :', url); }
+        } }, 'Copier le lien (pub)'),
         h('button', { class: 'btn ghost small', type: 'button', onclick: () => openForm(p) }, 'Modifier'),
         h('button', { class: 'btn ghost small', type: 'button', onclick: async () => {
           try { await updateDoc(doc(db, 'products', p.id), { available: p.available === false }); toast('Disponibilité modifiée'); } catch { toast('Erreur : modification impossible'); }
